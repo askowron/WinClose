@@ -12,6 +12,7 @@ Um pequeno aplicativo Windows Forms para agendar o desligamento, a reinicializa�
   - *Após um tempo*: horas e minutos (até 99 h 59 min).
 - **Escolha rápida:** 15 min, 30 min, 1 h, 2 h.
 - **Janela de contagem regressiva:** uma pequena janela sempre visível no canto inferior direito. Ela mostra o tempo restante e uma barra de progresso, e fica vermelha no último minuto. Dá para arrastá-la. Alt+F4 não a fecha; só é possível cancelar com *Cancelar* e uma confirmação.
+- **Proteção de tela “chuva digital”:** durante a contagem regressiva, um efeito em tela cheia de caracteres caindo, com o tempo restante no centro. Inicia pelo botão de tela na janela de contagem ou automaticamente após N minutos de inatividade, se a opção estiver ativada na janela principal. Mover o mouse ou pressionar uma tecla volta à área de trabalho; a contagem continua.
 - **10 idiomas:** English, Polski, Deutsch, Français, Español, Italiano, Português, Русский, 中文, 日本語.
 - Tema escuro, cantos arredondados (Windows 11) e suporte a telas de alta resolução (DPI).
 
@@ -104,6 +105,7 @@ dotnet run -c Release
 | `Program.cs`         | Ponto de entrada, escolha do idioma                                |
 | `MainForm.cs`        | Janela de configurações: ação, modo, horário, resumo, menu de idioma |
 | `CountdownForm.cs`   | Janela de contagem regressiva no canto da tela                     |
+| `DigitalRain.cs`     | Proteção de tela em tela cheia “chuva digital” |
 | `ShutdownService.cs` | `PowerAction` e wrapper do `shutdown.exe`                          |
 | `Strings.cs`         | Textos da interface em todos os idiomas                            |
 | `Settings.cs`        | Configurações salvas (registro)                                    |

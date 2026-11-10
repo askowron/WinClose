@@ -24,8 +24,14 @@ internal sealed class MainForm : Form
     private readonly Label _warnText;
     private readonly ModernButton _btnStart;
     private readonly ModernButton _btnAutomation;
+    private readonly ToggleSwitch _saverToggle;
+    private readonly Label _lblSaver;
+    private readonly Label _lblSaverSub;
+    private readonly SpinnerBox _saverMinutes;
+    private readonly Label _lblSaverUnit;
     private readonly System.Windows.Forms.Timer _clock;
     private CountdownForm? _countdown;
+    private ToolTip? _tip;
 
     private bool AtMode => _mode.SelectedIndex == 0;
     private PowerAction Action => (PowerAction)_action.SelectedIndex;
@@ -41,7 +47,7 @@ internal sealed class MainForm : Form
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(380, 604);
+        ClientSize = new Size(380, 652);
         BackColor = Theme.Bg;
         ForeColor = Theme.Text;
         Font = Theme.TextFont(9.5f);
@@ -177,13 +183,37 @@ internal sealed class MainForm : Form
             Location = new Point(48, 473),
         };
 
+        // ── Wygaszacz w trakcie odliczania ──
+        _saverToggle = new ToggleSwitch { Location = new Point(24, 512), Checked = Settings.RainSaver };
+        _lblSaver = new Label
+        {
+            Font = Theme.Semibold(9.5f), AutoEllipsis = true,
+            Location = new Point(72, 502), Size = new Size(214, 20),
+        };
+        _lblSaverSub = new Label
+        {
+            Font = Theme.TextFont(8.5f), ForeColor = Theme.SubText, AutoEllipsis = true,
+            Location = new Point(72, 522), Size = new Size(214, 20),
+        };
+        _saverMinutes = new SpinnerBox
+        {
+            Minimum = 1, Maximum = 99, Value = Settings.RainSaverMinutes, Wrap = false,
+            Font = Theme.Semibold(12), Location = new Point(288, 506), Size = new Size(40, 32),
+        };
+        _lblSaverUnit = new Label
+        {
+            Font = Theme.TextFont(9), ForeColor = Theme.SubText, AutoSize = true, Location = new Point(331, 514),
+        };
+        _saverToggle.CheckedChanged += (_, _) => Settings.RainSaver = _saverToggle.Checked;
+        _saverMinutes.ValueChanged += (_, _) => Settings.RainSaverMinutes = _saverMinutes.Value;
+
         // ── Start ──
         _btnStart = new ModernButton
         {
             Kind = ButtonKind.Primary,
             Radius = 10,
             Font = Theme.Semibold(10.5f),
-            Location = new Point(24, 504),
+            Location = new Point(24, 552),
             Size = new Size(332, 46),
         };
         _btnStart.Click += (_, _) => StartCountdown();
@@ -195,14 +225,15 @@ internal sealed class MainForm : Form
             Kind = ButtonKind.Ghost,
             Radius = 8,
             Font = Theme.TextFont(9),
-            Location = new Point(24, 560),
+            Location = new Point(24, 608),
             Size = new Size(332, 32),
         };
         _btnAutomation.Click += (_, _) => ShowAutomation();
         AcceptButton = _btnStart;
 
         Controls.AddRange([_btnLang, _badge, _title, _subtitle, _action, _mode, _hours, colon, _minutes,
-                           _lblHoursUnit, _lblMinutesUnit, card, warnIcon, _warnText, _btnStart, _btnAutomation]);
+                           _lblHoursUnit, _lblMinutesUnit, card, warnIcon, _warnText,
+                           _saverToggle, _lblSaver, _lblSaverSub, _saverMinutes, _lblSaverUnit, _btnStart, _btnAutomation]);
         Controls.AddRange(_chips.ToArray<Control>());
 
         // ── Logika ──
@@ -306,6 +337,12 @@ internal sealed class MainForm : Form
         _action.SetItems(T.Actions);
         _mode.SetItems(T.Modes);
         _warnText.Text = T.Warning;
+        _lblSaver.Text = T.Saver;
+        _lblSaverSub.Text = T.SaverSub;
+        _lblSaverUnit.Text = T.Min;
+        var tip = _tip ??= new ToolTip();
+        tip.SetToolTip(_lblSaver, $"{T.Saver} – {T.SaverSub}");
+        tip.SetToolTip(_lblSaverSub, $"{T.Saver} – {T.SaverSub}");
         for (int i = 0; i < _chips.Count; i++)
         {
             int m = Presets[i];

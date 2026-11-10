@@ -11,9 +11,9 @@ internal static class Program
 
 #if DEBUG
         // Tylko Debug: zrzuty ekranu do dokumentacji (bez planowania czegokolwiek).
-        if (args.Length == 2 && args[0] == "--doc-screenshots")
+        if (args.Length is 2 or 3 && args[0] == "--doc-screenshots")
         {
-            DocScreenshots.Run(args[1]);
+            DocScreenshots.Run(args[1], args.Length == 3 ? args[2] : "en");
             return ExitOk;
         }
 #endif

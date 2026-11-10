@@ -12,6 +12,7 @@ Une petite application Windows Forms pour planifier un arrêt, un redémarrage o
   - *Après un délai* : heures et minutes (jusqu'à 99 h 59 min).
 - **Choix rapide :** 15 min, 30 min, 1 h, 2 h.
 - **Fenêtre de compte à rebours :** une petite fenêtre toujours au premier plan, en bas à droite. Elle affiche le temps restant et une barre de progression, et passe au rouge dans la dernière minute. On peut la déplacer. Alt+F4 ne la ferme pas ; on ne peut annuler qu'avec *Annuler* et une confirmation.
+- **Écran de veille « pluie de code » :** pendant le compte à rebours, un effet plein écran de caractères qui tombent, avec le temps restant au centre. Lancement par le bouton écran de la fenêtre de compte à rebours, ou automatiquement après N minutes d'inactivité si l'option est activée dans la fenêtre principale. Bouger la souris ou appuyer sur une touche ramène au bureau ; le compte à rebours continue.
 - **10 langues :** English, Polski, Deutsch, Français, Español, Italiano, Português, Русский, 中文, 日本語.
 - Thème sombre, coins arrondis (Windows 11) et prise en charge des écrans haute résolution (DPI).
 
@@ -104,6 +105,7 @@ dotnet run -c Release
 | `Program.cs`         | Point d'entrée, choix de la langue                                |
 | `MainForm.cs`        | Fenêtre de réglages : action, mode, heure, résumé, menu de langue |
 | `CountdownForm.cs`   | Fenêtre de compte à rebours dans le coin de l'écran               |
+| `DigitalRain.cs`     | Écran de veille plein écran « pluie de code » |
 | `ShutdownService.cs` | `PowerAction` et wrapper de `shutdown.exe`                        |
 | `Strings.cs`         | Textes de l'interface dans toutes les langues                     |
 | `Settings.cs`        | Réglages enregistrés (registre)                                   |

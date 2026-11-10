@@ -35,6 +35,7 @@ internal static class Theme
     public const string GlyphAdd      = "";
     public const string GlyphInfo     = "";
     public const string GlyphIdle     = "";
+    public const string GlyphScreen   = "";
 
     // ── Czcionki ────────────────────────────────────────────
     private static readonly HashSet<string> Installed =
@@ -46,6 +47,10 @@ internal static class Theme
     private static readonly string FamSemibold = Pick("Segoe UI Semibold", "Segoe UI");
     private static readonly string FamLight    = Pick("Segoe UI Light", "Segoe UI");
     private static readonly string FamIcon     = Pick("Segoe Fluent Icons", "Segoe MDL2 Assets");
+
+    public static string TextFamily => FamText;
+    public static string SemiboldFamily => FamSemibold;
+    public static string LightFamily => FamLight;
 
     public static Font TextFont(float pt) => new(FamText, pt);
     public static Font Semibold(float pt) => new(FamSemibold, pt);

@@ -30,4 +30,38 @@ internal static class Settings
             catch { /* brak dostępu do rejestru – wybór obowiązuje tylko w tej sesji */ }
         }
     }
+
+    /// <summary>Wygaszacz „cyfrowy deszcz” uruchamiany przy bezczynności w trakcie odliczania.</summary>
+    public static bool RainSaver
+    {
+        get => GetInt("RainSaver", 0) != 0;
+        set => SetInt("RainSaver", value ? 1 : 0);
+    }
+
+    /// <summary>Po ilu minutach bezczynności (1–99) włączyć wygaszacz.</summary>
+    public static int RainSaverMinutes
+    {
+        get => Math.Clamp(GetInt("RainSaverMinutes", 2), 1, 99);
+        set => SetInt("RainSaverMinutes", Math.Clamp(value, 1, 99));
+    }
+
+    private static int GetInt(string name, int fallback)
+    {
+        try
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(KeyPath);
+            return key?.GetValue(name) is int v ? v : fallback;
+        }
+        catch { return fallback; }
+    }
+
+    private static void SetInt(string name, int value)
+    {
+        try
+        {
+            using var key = Registry.CurrentUser.CreateSubKey(KeyPath);
+            key.SetValue(name, value, RegistryValueKind.DWord);
+        }
+        catch { /* brak dostępu do rejestru */ }
+    }
 }

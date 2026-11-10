@@ -11,10 +11,10 @@ namespace WinClose;
 /// </summary>
 internal static class DocScreenshots
 {
-    public static void Run(string dir)
+    public static void Run(string dir, string lang)
     {
         Directory.CreateDirectory(dir);
-        L.Use("en");
+        L.Use(lang);
 
         var main = new MainForm { StartPosition = FormStartPosition.Manual, Location = new Point(160, 80), TopMost = true };
         main.Shown += async (_, _) =>
@@ -66,6 +66,14 @@ internal static class DocScreenshots
                 urgent.Show();
                 await Shot(dir, "countdown-urgent", urgent, wait: 900);
                 urgent.ForceClose();
+
+                var sv = new CountdownForm(PowerAction.Shutdown, DateTime.Now.AddMinutes(12).AddSeconds(5)) { Preview = true };
+                sv.Show();
+                await Task.Delay(600);
+                sv.ShowSaver();
+                await Task.Delay(4000);
+                ScreenShot(dir, "screensaver", 1280);
+                sv.ForceClose();
             }
             catch (Exception ex)
             {
@@ -91,6 +99,23 @@ internal static class DocScreenshots
         using (var g = Graphics.FromImage(bmp))
             g.CopyFromScreen(r.Location, Point.Empty, r.Size);
         bmp.Save(Path.Combine(dir, name + ".png"), ImageFormat.Png);
+    }
+
+    /// <summary>Zrzut ekranu głównego pomniejszony do podanej szerokości.</summary>
+    private static void ScreenShot(string dir, string name, int width)
+    {
+        var r = Screen.PrimaryScreen!.Bounds;
+        using var full = new Bitmap(r.Width, r.Height);
+        using (var g = Graphics.FromImage(full))
+            g.CopyFromScreen(r.Location, Point.Empty, r.Size);
+        int h = r.Height * width / r.Width;
+        using var small = new Bitmap(width, h);
+        using (var g = Graphics.FromImage(small))
+        {
+            g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            g.DrawImage(full, 0, 0, width, h);
+        }
+        small.Save(Path.Combine(dir, name + ".png"), ImageFormat.Png);
     }
 
     // Widoczne granice okna (bez niewidocznej ramki do zmiany rozmiaru)

@@ -17,6 +17,7 @@
 	<LI> <OBJECT type="text/sitemap"><param name="Name" value="Cancelling"><param name="Local" value="countdown.htm"><param name="Name" value="Command line"><param name="Local" value="command-line.htm"></OBJECT>
 	<LI> <OBJECT type="text/sitemap"><param name="Name" value="Command line"><param name="Local" value="command-line.htm"></OBJECT>
 	<LI> <OBJECT type="text/sitemap"><param name="Name" value="Countdown window"><param name="Local" value="countdown.htm"></OBJECT>
+	<LI> <OBJECT type="text/sitemap"><param name="Name" value="Digital rain"><param name="Local" value="countdown.htm"></OBJECT>
 	<LI> <OBJECT type="text/sitemap"><param name="Name" value="Error codes"><param name="Local" value="faq.htm"></OBJECT>
 	<LI> <OBJECT type="text/sitemap"><param name="Name" value="Exit codes"><param name="Local" value="command-line.htm"></OBJECT>
 	<LI> <OBJECT type="text/sitemap"><param name="Name" value="Idle sign-out"><param name="Local" value="automation.htm"></OBJECT>
@@ -27,6 +28,7 @@
 	<LI> <OBJECT type="text/sitemap"><param name="Name" value="Registry"><param name="Local" value="languages.htm"></OBJECT>
 	<LI> <OBJECT type="text/sitemap"><param name="Name" value="Restart"><param name="Local" value="main-window.htm"></OBJECT>
 	<LI> <OBJECT type="text/sitemap"><param name="Name" value="Schedule"><param name="Local" value="main-window.htm"></OBJECT>
+	<LI> <OBJECT type="text/sitemap"><param name="Name" value="Screen saver"><param name="Local" value="countdown.htm"></OBJECT>
 	<LI> <OBJECT type="text/sitemap"><param name="Name" value="shutdown.exe"><param name="Local" value="how-it-works.htm"></OBJECT>
 	<LI> <OBJECT type="text/sitemap"><param name="Name" value="Shut down"><param name="Local" value="main-window.htm"></OBJECT>
 	<LI> <OBJECT type="text/sitemap"><param name="Name" value="Sign out"><param name="Local" value="main-window.htm"><param name="Name" value="How it works"><param name="Local" value="how-it-works.htm"></OBJECT>

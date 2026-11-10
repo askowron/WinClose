@@ -12,6 +12,7 @@ Mała aplikacja Windows Forms do planowania **wymuszonego** wyłączenia, ponown
   - *Za określony czas*: opóźnienie w godzinach i minutach (do 99 godz. 59 min).
 - **Szybki wybór:** 15 min, 30 min, 1 godz., 2 godz.
 - **Okno odliczania:** małe okno zawsze na wierzchu w prawym dolnym rogu. Pokazuje pozostały czas i pasek postępu, a w ostatniej minucie zmienia kolor na czerwony. Można je przeciągać. Alt+F4 go nie zamyka, a anulować można tylko przyciskiem *Anuluj* z potwierdzeniem.
+- **Wygaszacz „cyfrowy deszcz”:** w trakcie odliczania pełnoekranowy efekt spadających znaków z pozostałym czasem na środku. Uruchamia go przycisk ekranu w oknie odliczania albo — po włączeniu opcji *Wygaszacz „cyfrowy deszcz”* w oknie głównym — automatycznie po N minutach bezczynności. Ruch myszy lub klawisz wraca do pulpitu; odliczanie trwa dalej.
 - **10 języków:** English, Polski, Deutsch, Français, Español, Italiano, Português, Русский, 中文, 日本語.
 - Ciemny motyw, zaokrąglone rogi (Windows 11) i obsługa wysokiego DPI.
 
@@ -104,6 +105,7 @@ dotnet run -c Release
 | `Program.cs`         | Punkt wejścia, wybór języka                                      |
 | `MainForm.cs`        | Okno ustawień: akcja, tryb, czas, podsumowanie, menu języka      |
 | `CountdownForm.cs`   | Okno odliczania w rogu ekranu                                    |
+| `DigitalRain.cs`     | Pełnoekranowy wygaszacz „cyfrowy deszcz” |
 | `ShutdownService.cs` | `PowerAction` i wrapper na `shutdown.exe`                        |
 | `Strings.cs`         | Teksty interfejsu we wszystkich językach                         |
 | `Settings.cs`        | Zapisywane ustawienia (rejestr)                                  |

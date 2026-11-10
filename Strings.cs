@@ -66,6 +66,11 @@ internal sealed class Lang
     public required string IdleStatus { get; init; }
     public required string Sec { get; init; }
 
+    // ── Wygaszacz ──
+    public required string Saver { get; init; }      // nazwa opcji
+    public required string SaverSub { get; init; }   // opis pod nazwą
+    public required string SaverHint { get; init; }  // na ekranie wygaszacza
+
     public CultureInfo Culture => CultureInfo.GetCultureInfo(Code);
 
     public string Action(PowerAction a) => Actions[(int)a];
@@ -170,6 +175,8 @@ internal static class Languages
         TrayOpen = "Open WinClose", TrayAutomation = "Automation…",
         TrayExit = "Exit", IdleStatus = "No activity – signing out",
         Sec = "s",
+        Saver = "Digital rain screen saver", SaverSub = "When idle during the countdown",
+        SaverHint = "Move the mouse or press a key to return",
     };
 
     public static readonly Lang Polish = new()
@@ -202,6 +209,8 @@ internal static class Languages
         TrayOpen = "Otwórz WinClose", TrayAutomation = "Automatyzacja…",
         TrayExit = "Zakończ", IdleStatus = "Brak aktywności – wylogowanie",
         Sec = "s",
+        Saver = "Wygaszacz „cyfrowy deszcz”", SaverSub = "Przy bezczynności podczas odliczania",
+        SaverHint = "Porusz myszą lub naciśnij klawisz, aby wrócić",
     };
 
     public static readonly Lang German = new()
@@ -234,6 +243,8 @@ internal static class Languages
         TrayOpen = "WinClose öffnen", TrayAutomation = "Automatisierung…",
         TrayExit = "Beenden", IdleStatus = "Keine Aktivität – Abmeldung",
         Sec = "s",
+        Saver = "Bildschirmschoner „Code-Regen“", SaverSub = "Bei Inaktivität im Countdown",
+        SaverHint = "Maus bewegen oder Taste drücken, um zurückzukehren",
     };
 
     public static readonly Lang French = new()
@@ -266,6 +277,8 @@ internal static class Languages
         TrayOpen = "Ouvrir WinClose", TrayAutomation = "Automatisation…",
         TrayExit = "Quitter", IdleStatus = "Aucune activité – déconnexion",
         Sec = "s",
+        Saver = "Écran de veille « pluie de code »", SaverSub = "Si inactif pendant le décompte",
+        SaverHint = "Bougez la souris ou appuyez sur une touche pour revenir",
     };
 
     public static readonly Lang Spanish = new()
@@ -298,6 +311,8 @@ internal static class Languages
         TrayOpen = "Abrir WinClose", TrayAutomation = "Automatización…",
         TrayExit = "Salir", IdleStatus = "Sin actividad: cerrando sesión",
         Sec = "s",
+        Saver = "Salvapantallas «lluvia digital»", SaverSub = "Por inactividad en la cuenta atrás",
+        SaverHint = "Mueve el ratón o pulsa una tecla para volver",
     };
 
     public static readonly Lang Italian = new()
@@ -330,6 +345,8 @@ internal static class Languages
         TrayOpen = "Apri WinClose", TrayAutomation = "Automazione…",
         TrayExit = "Esci", IdleStatus = "Nessuna attività – disconnessione",
         Sec = "s",
+        Saver = "Salvaschermo «pioggia digitale»", SaverSub = "Se inattivo durante il conto",
+        SaverHint = "Muovi il mouse o premi un tasto per tornare",
     };
 
     public static readonly Lang Portuguese = new()
@@ -362,6 +379,8 @@ internal static class Languages
         TrayOpen = "Abrir o WinClose", TrayAutomation = "Automação…",
         TrayExit = "Sair", IdleStatus = "Sem atividade – saindo",
         Sec = "s",
+        Saver = "Proteção de tela “chuva digital”", SaverSub = "Por inatividade na contagem",
+        SaverHint = "Mova o mouse ou pressione uma tecla para voltar",
     };
 
     public static readonly Lang Russian = new()
@@ -394,6 +413,8 @@ internal static class Languages
         TrayOpen = "Открыть WinClose", TrayAutomation = "Автоматизация…",
         TrayExit = "Выход", IdleStatus = "Нет активности — выход из системы",
         Sec = "с",
+        Saver = "Заставка «цифровой дождь»", SaverSub = "При бездействии во время отсчёта",
+        SaverHint = "Подвигайте мышью или нажмите клавишу, чтобы вернуться",
     };
 
     public static readonly Lang Chinese = new()
@@ -426,6 +447,8 @@ internal static class Languages
         TrayOpen = "打开 WinClose", TrayAutomation = "自动化…",
         TrayExit = "退出", IdleStatus = "无活动 – 即将注销",
         Sec = "秒",
+        Saver = "“数字雨”屏幕保护", SaverSub = "倒计时期间无操作时启动",
+        SaverHint = "移动鼠标或按任意键返回",
     };
 
     public static readonly Lang Japanese = new()
@@ -458,6 +481,8 @@ internal static class Languages
         TrayOpen = "WinClose を開く", TrayAutomation = "自動化…",
         TrayExit = "終了", IdleStatus = "操作なし – サインアウトします",
         Sec = "秒",
+        Saver = "デジタルレイン画面", SaverSub = "カウントダウン中に操作がないと起動",
+        SaverHint = "マウスを動かすかキーを押すと戻ります",
     };
 
     public static readonly Lang[] All =

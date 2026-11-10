@@ -12,6 +12,7 @@ Una piccola app Windows Forms per pianificare l'arresto, il riavvio o la disconn
   - *Dopo un tempo*: ore e minuti (fino a 99 h 59 min).
 - **Scelta rapida:** 15 min, 30 min, 1 h, 2 h.
 - **Finestra del conto alla rovescia:** una piccola finestra sempre in primo piano nell'angolo in basso a destra. Mostra il tempo rimanente e una barra di avanzamento, e diventa rossa nell'ultimo minuto. Si può trascinare. Alt+F4 non la chiude; si può annullare solo con *Annulla* e una conferma.
+- **Salvaschermo «pioggia digitale»:** durante il conto alla rovescia, un effetto a schermo intero di caratteri che cadono, con il tempo rimanente al centro. Si avvia con il pulsante schermo nella finestra del conto alla rovescia o automaticamente dopo N minuti di inattività, se l'opzione è attiva nella finestra principale. Muovere il mouse o premere un tasto riporta al desktop; il conto alla rovescia continua.
 - **10 lingue:** English, Polski, Deutsch, Français, Español, Italiano, Português, Русский, 中文, 日本語.
 - Tema scuro, angoli arrotondati (Windows 11) e supporto per schermi ad alta risoluzione (DPI).
 
@@ -104,6 +105,7 @@ dotnet run -c Release
 | `Program.cs`         | Punto di ingresso, scelta della lingua                             |
 | `MainForm.cs`        | Finestra delle impostazioni: azione, modalità, ora, riepilogo, menu lingua |
 | `CountdownForm.cs`   | Finestra del conto alla rovescia nell'angolo dello schermo         |
+| `DigitalRain.cs`     | Salvaschermo a schermo intero «pioggia digitale» |
 | `ShutdownService.cs` | `PowerAction` e wrapper di `shutdown.exe`                          |
 | `Strings.cs`         | Testi dell'interfaccia in tutte le lingue                          |
 | `Settings.cs`        | Impostazioni salvate (registro)                                    |

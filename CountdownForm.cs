@@ -16,6 +16,10 @@ internal sealed class CountdownForm : Form
     private readonly ModernButton _btnCancel;
     private readonly ModernButton _btnYes;
     private readonly ModernButton _btnNo;
+    private readonly ModernButton _btnSaver;
+    private readonly string _header;
+    private readonly int _saverIdleMinutes = Settings.RainSaver ? Settings.RainSaverMinutes : 0;
+    private DigitalRain? _rain;
     private readonly System.Windows.Forms.Timer _timer;
     private readonly System.Windows.Forms.Timer _fade;
     private bool _fallbackFired;
@@ -70,14 +74,15 @@ internal sealed class CountdownForm : Form
             Location = new Point(14, 14),
             Size = new Size(22, 20),
         };
+        _header = $"{L.Current.CountdownText(action)}  ·  {L.Current.DayName(target)}, {target:HH:mm}";
         var lblHeader = new Label
         {
-            Text = $"{L.Current.CountdownText(action)}  ·  {L.Current.DayName(target)}, {target:HH:mm}",
+            Text = _header,
             ForeColor = Theme.SubText,
             AutoSize = false,
             TextAlign = ContentAlignment.MiddleLeft,
             Location = new Point(40, 14),
-            Size = new Size(246, 20),
+            Size = new Size(214, 20),
         };
         _lblTime = new Label
         {
@@ -101,12 +106,21 @@ internal sealed class CountdownForm : Form
         _btnNo = new ModernButton { Text = L.Current.No, Kind = ButtonKind.Secondary, Font = Theme.Semibold(9), Location = new Point(164, 106), Size = new Size(56, 30), Visible = false };
         _btnYes = new ModernButton { Text = L.Current.Yes, Kind = ButtonKind.Danger, Font = Theme.Semibold(9), Location = new Point(228, 106), Size = new Size(56, 30), Visible = false };
 
+        // wygaszacz „cyfrowy deszcz” na żądanie
+        _btnSaver = new ModernButton
+        {
+            Glyph = Theme.GlyphScreen, Kind = ButtonKind.Ghost, Radius = 6, Font = Theme.TextFont(9),
+            Location = new Point(258, 10), Size = new Size(30, 26), TabStop = false,
+        };
+        _btnSaver.Click += (_, _) => ShowSaver();
+        new ToolTip().SetToolTip(_btnSaver, L.Current.Saver);
+
         _btnCancel.Click += (_, _) => SetConfirm(true);
         _btnNo.Click += (_, _) => SetConfirm(false);
         _btnYes.Click += (_, _) => CancelShutdown();
 
         // przyciski dodane jako pierwsze = na wierzchu
-        Controls.AddRange([_btnCancel, _btnNo, _btnYes, _icon, lblHeader, _lblTime, _progress, _lblStatus]);
+        Controls.AddRange([_btnSaver, _btnCancel, _btnNo, _btnYes, _icon, lblHeader, _lblTime, _progress, _lblStatus]);
 
         foreach (Control c in new Control[] { this, _icon, lblHeader, _lblTime, _lblStatus })
             c.MouseDown += DragWindow;
@@ -176,6 +190,7 @@ internal sealed class CountdownForm : Form
             return;
         }
         Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= OnDisplayChanged;
+        _rain?.Close();
         _timer.Stop();
         _fade.Stop();
         base.OnFormClosing(e);
@@ -223,8 +238,12 @@ internal sealed class CountdownForm : Form
             return;
         }
 
-        // Utrzymuj na wierzchu (inne okna TopMost mogą je przykryć)
-        if (now.Second % 5 == 0 && !_fade.Enabled) { TopMost = false; TopMost = true; }
+        // Wygaszacz po zadanym czasie bezczynności
+        if (_saverIdleMinutes > 0 && _rain is null && !Preview && Automation.IdleTime().TotalMinutes >= _saverIdleMinutes)
+            ShowSaver();
+
+        // Utrzymuj na wierzchu (inne okna TopMost mogą je przykryć) – ale nie nad wygaszaczem
+        if (now.Second % 5 == 0 && !_fade.Enabled && _rain is null) { TopMost = false; TopMost = true; }
 
         // Wylogowanie: shutdown.exe nie obsługuje opóźnienia – wykonaj je sami w chwili upływu czasu.
         // Wyłączenie / restart: zabezpieczenie – 15 s po czasie system nadal działa → wymuś ponownie.
@@ -234,6 +253,19 @@ internal sealed class CountdownForm : Form
             _fallbackFired = true;
             ShutdownService.ExecuteNow(_action);
         }
+    }
+
+    /// <summary>Pełnoekranowy wygaszacz z pozostałym czasem; zamyka go dowolna aktywność.</summary>
+    internal void ShowSaver()
+    {
+        if (_rain is not null) return;
+        SetConfirm(false);
+        _rain = DigitalRain.Start(() => new RainStatus(_header, _lblTime.Text, _urgent));
+        _rain.Closed += (_, _) =>
+        {
+            _rain = null;
+            if (!IsDisposed) { TopMost = false; TopMost = true; }
+        };
     }
 
     internal void ShowConfirm() => SetConfirm(true);

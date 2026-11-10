@@ -12,6 +12,7 @@ Una pequeña aplicación de Windows Forms para programar el apagado, el reinicio
   - *Tras un tiempo*: horas y minutos (hasta 99 h 59 min).
 - **Selección rápida:** 15 min, 30 min, 1 h, 2 h.
 - **Ventana de cuenta atrás:** una pequeña ventana siempre visible en la esquina inferior derecha. Muestra el tiempo restante y una barra de progreso, y se vuelve roja en el último minuto. Se puede arrastrar. Alt+F4 no la cierra; solo se puede cancelar con *Cancelar* y una confirmación.
+- **Salvapantallas «lluvia digital»:** durante la cuenta atrás, un efecto a pantalla completa de caracteres que caen, con el tiempo restante en el centro. Se inicia con el botón de pantalla de la ventana de cuenta atrás o automáticamente tras N minutos de inactividad si la opción está activada en la ventana principal. Mover el ratón o pulsar una tecla vuelve al escritorio; la cuenta atrás continúa.
 - **10 idiomas:** English, Polski, Deutsch, Français, Español, Italiano, Português, Русский, 中文, 日本語.
 - Tema oscuro, esquinas redondeadas (Windows 11) y compatibilidad con pantallas de alta resolución (DPI).
 
@@ -104,6 +105,7 @@ dotnet run -c Release
 | `Program.cs`         | Punto de entrada, elección del idioma                              |
 | `MainForm.cs`        | Ventana de ajustes: acción, modo, hora, resumen, menú de idioma    |
 | `CountdownForm.cs`   | Ventana de cuenta atrás en la esquina de la pantalla               |
+| `DigitalRain.cs`     | Salvapantallas a pantalla completa «lluvia digital» |
 | `ShutdownService.cs` | `PowerAction` y contenedor de `shutdown.exe`                       |
 | `Strings.cs`         | Textos de la interfaz en todos los idiomas                         |
 | `Settings.cs`        | Ajustes guardados (registro)                                       |
