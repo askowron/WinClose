@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <!-- Kontrolki tworzone w kodzie, bez Designera -->
+    <NoWarn>$(NoWarn);WFO1000</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Pomoc CHM (budowana przez docs/help/build.ps1) – kopiowana obok exe, jeśli istnieje -->
+    <None Include="docs\WinClose.chm" Condition="Exists('docs\WinClose.chm')" Link="WinClose.chm" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,113 @@
+#if DEBUG
+using System.Drawing.Imaging;
+using System.Runtime.InteropServices;
+
+namespace WinClose;
+
+/// <summary>
+/// Tylko Debug: generuje zrzuty ekranu do pomocy CHM (docs/help/images).
+/// Uruchomienie: WinClose.exe --doc-screenshots &lt;katalog&gt;
+/// Okna odliczania działają w trybie <see cref="CountdownForm.Preview"/> – nic nie jest planowane ani wykonywane.
+/// </summary>
+internal static class DocScreenshots
+{
+    public static void Run(string dir)
+    {
+        Directory.CreateDirectory(dir);
+        L.Use("en");
+
+        var main = new MainForm { StartPosition = FormStartPosition.Manual, Location = new Point(160, 80), TopMost = true };
+        main.Shown += async (_, _) =>
+        {
+            try
+            {
+                await Shot(dir, "main-window", main);
+
+                main.Prefill(new CliOptions { Action = PowerAction.Restart, In = TimeSpan.FromMinutes(90) });
+                await Shot(dir, "main-restart-delay", main);
+
+                main.Prefill(new CliOptions { Action = PowerAction.Logoff, At = new TimeOnly(23, 0) });
+                await Shot(dir, "main-signout", main);
+
+                main.Prefill(new CliOptions { Action = PowerAction.Shutdown, At = new TimeOnly(22, 30) });
+                await Task.Delay(400);
+                var menu = main.ShowLanguageMenu();
+                await Shot(dir, "language-menu", main, menu);
+                menu.Close();
+
+                var auto = new AutomationForm(new AutomationSettings
+                {
+                    Recurring =
+                    [
+                        new RecurringAction { Action = PowerAction.Shutdown, Hour = 23, Minute = 0, Days = 0b0011111, WarningMinutes = 5 },
+                        new RecurringAction { Action = PowerAction.Restart, Hour = 4, Minute = 30, Days = 0b1000000, WarningMinutes = 10 },
+                    ],
+                    IdleLogoff = true, IdleMinutes = 30, IdleWarningSeconds = 60,
+                }) { StartPosition = FormStartPosition.Manual, Location = new Point(600, 80), TopMost = true };
+                auto.Show();
+                await Shot(dir, "automation", auto, wait: 700);
+                auto.Close();
+
+                main.Hide();
+
+                var cd = new CountdownForm(PowerAction.Shutdown, DateTime.Now.AddMinutes(84).AddSeconds(17)) { Preview = true };
+                cd.Show();
+                await Shot(dir, "countdown", cd, wait: 900);
+                cd.ShowConfirm();
+                await Shot(dir, "countdown-confirm", cd);
+                cd.ForceClose();
+
+                var idle = new CountdownForm(PowerAction.Logoff, DateTime.Now.AddSeconds(47)) { Preview = true, Status = L.Current.IdleStatus };
+                idle.Show();
+                await Shot(dir, "countdown-idle", idle, wait: 900);
+                idle.ForceClose();
+
+                var urgent = new CountdownForm(PowerAction.Restart, DateTime.Now.AddSeconds(42)) { Preview = true };
+                urgent.Show();
+                await Shot(dir, "countdown-urgent", urgent, wait: 900);
+                urgent.ForceClose();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.ToString(), "DocScreenshots");
+            }
+            finally
+            {
+                Application.Exit();
+            }
+        };
+        Application.Run(main);
+    }
+
+    private static async Task Shot(string dir, string name, Form form, Control? extra = null, int wait = 500)
+    {
+        form.Refresh();
+        await Task.Delay(wait);
+
+        var r = Bounds(form.Handle);
+        if (extra is { IsHandleCreated: true, Visible: true }) r = Rectangle.Union(r, Bounds(extra.Handle));
+
+        using var bmp = new Bitmap(r.Width, r.Height);
+        using (var g = Graphics.FromImage(bmp))
+            g.CopyFromScreen(r.Location, Point.Empty, r.Size);
+        bmp.Save(Path.Combine(dir, name + ".png"), ImageFormat.Png);
+    }
+
+    // Widoczne granice okna (bez niewidocznej ramki do zmiany rozmiaru)
+    private static Rectangle Bounds(IntPtr h)
+    {
+        if (DwmGetWindowAttribute(h, 9 /*DWMWA_EXTENDED_FRAME_BOUNDS*/, out RECT rc, Marshal.SizeOf<RECT>()) != 0)
+            GetWindowRect(h, out rc);
+        return Rectangle.FromLTRB(rc.L, rc.T, rc.R, rc.B);
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RECT { public int L, T, R, B; }
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmGetWindowAttribute(IntPtr hwnd, int attr, out RECT value, int size);
+
+    [DllImport("user32.dll")]
+    private static extern bool GetWindowRect(IntPtr hwnd, out RECT rect);
+}
+#endif

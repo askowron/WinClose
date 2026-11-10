@@ -1,0 +1,116 @@
+[English](README.md) | [Polski](README.pl.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Español](README.es.md) | [Italiano](README.it.md) | [Português](README.pt.md) | [Русский](README.ru.md) | **中文** | [日本語](README.ja.md)
+
+# WinClose
+
+一个小巧的 Windows Forms 应用，可在指定时间或一段时间后**强制**关机、重启或注销 Windows。
+
+## 功能
+
+- **操作：**关机、重启或注销。
+- **时间模式：**
+  - *指定时间*：具体的时刻。如果今天已经过了，则在明天执行。
+  - *倒计时*：小时和分钟（最长 99 小时 59 分钟）。
+- **快速选择：**15 分钟、30 分钟、1 小时、2 小时。
+- **倒计时窗口：**右下角始终置顶的小窗口，显示剩余时间和进度条，最后一分钟变为红色。可以拖动。Alt+F4 无法关闭它，只能点击*取消*并确认。
+- **10 种语言：**English、Polski、Deutsch、Français、Español、Italiano、Português、Русский、中文、日本語。
+- 深色主题、圆角（Windows 11）以及高 DPI 支持。
+
+> ⚠️ 打开的应用会被关闭且**不保存**（`/f`）。
+
+## 语言
+
+默认情况下，应用使用 Windows 的显示语言（如不支持则使用英语）。点击右上角的 🌐 按钮可从列表中选择语言。所选语言保存在 `HKCU\Software\WinClose`（值 `Language`）中，选择*跟随系统*会将其删除。
+
+也可以通过命令行为单次运行指定语言：
+
+```sh
+WinClose.exe --lang zh
+```
+
+## 自动化
+
+主窗口底部的 **自动化** 按钮（或 `WinClose.exe --automation`）会打开一个窗口，包含：
+
+- **定期操作** – 在所选的星期几于固定时间关机、重启或注销，并提前 1–60 分钟显示倒计时（当天仍可取消）。
+- **空闲时注销** – 鼠标和键盘无操作 N 分钟后显示倒计时；任何操作都会自动取消。
+
+启用自动化后，WinClose 会在通知区域运行并随 Windows 启动（`HKCU\...\Run`，无需管理员权限）。全部关闭后，图标和自启动项会被移除。错过的定期操作（电脑关机或无人登录）当天会被跳过。
+
+## 命令行
+
+```sh
+WinClose.exe [action] [time] [options]
+```
+
+| 参数 | 说明 |
+|---|---|
+| `shutdown` \| `s`, `restart` \| `r`, `logoff` \| `l` | 操作 |
+| `--at HH:mm` | 在指定时刻（如已过则为明天） |
+| `--in <duration>` | 延迟一段时间：`90`（分钟）、`45m`、`1h30m`、`2h`、`1d2h`、`90s`、`1:30` |
+| `HH:mm` / `<duration>` | 时间也可不带选项直接给出：含 `:` 的值为时刻，其余为延迟 |
+| `--no-window` | 计划后直接退出，不显示倒计时窗口（仅限关机 / 重启） |
+| `--cancel` \| `-a` | 取消已计划的关机 / 重启 |
+| `--lang <code>` | 本次运行的语言：`en pl de fr es it pt ru zh ja` |
+| `--automation` | 打开自动化窗口 |
+| `--background` | 在通知区域运行自动化代理（自动加入自启动） |
+| `--help` \| `-h` \| `/?` | 显示帮助 |
+
+同时给出操作和时间时，倒计时立即开始；只给出其中之一时，会打开已预填的设置窗口。从 `cmd` / PowerShell 运行时，消息输出到控制台，否则显示在消息框中。退出代码：`0` 成功，`1` `shutdown.exe` 错误，`2` 参数无效。帮助和控制台消息为英文。
+
+```sh
+WinClose.exe shutdown 22:30
+WinClose.exe restart --in 45m
+WinClose.exe logoff 1h30m --lang en
+WinClose.exe s 2h --no-window
+WinClose.exe --cancel
+```
+
+## 工作原理
+
+应用使用 Windows 自带的 `shutdown.exe`：
+
+| 操作 | 命令                               | 执行者                   |
+|------|------------------------------------|--------------------------|
+| 关机 | `shutdown /s /f /t <秒> /d p:0:0`  | Windows（立即计划）      |
+| 重启 | `shutdown /r /f /t <秒> /d p:0:0`  | Windows（立即计划）      |
+| 注销 | `shutdown /l /f`                   | WinClose，在时间到达时   |
+| 取消 | `shutdown /a`                      | —                        |
+
+- 关机和重启由 Windows 本身计划，因此即使关闭 WinClose 也会执行。如果到时 15 秒后系统仍在运行，应用会再次强制执行。
+- `shutdown /l` 不支持延迟，因此注销由 WinClose 自己执行。WinClose 必须一直运行到倒计时结束。
+
+## 系统要求
+
+- Windows 10 / 11
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+
+## 构建与运行
+
+```sh
+dotnet build -c Release
+bin\Release\net10.0-windows\WinClose.exe
+```
+
+或直接运行：
+
+```sh
+dotnet run -c Release
+```
+
+## 项目结构
+
+| 文件                 | 内容                                                  |
+|----------------------|-------------------------------------------------------|
+| `Program.cs`         | 入口点，语言选择                                      |
+| `MainForm.cs`        | 设置窗口：操作、模式、时间、摘要、语言菜单            |
+| `CountdownForm.cs`   | 屏幕角落的倒计时窗口                                  |
+| `ShutdownService.cs` | `PowerAction` 及 `shutdown.exe` 封装                  |
+| `Strings.cs`         | 所有语言的界面文本                                    |
+| `Settings.cs`        | 保存的设置（注册表）                                  |
+| `CommandLine.cs`     | 命令行参数 |
+| `Automation.cs`      | 自动化设置、自启动、空闲检测 |
+| `Agent.cs`           | 后台代理：托盘图标、定期操作、空闲注销 |
+| `AutomationForm.cs`  | 自动化窗口 |
+| `ModernControls.cs`  | 自定义控件：按钮、分段开关、数字框、深色菜单          |
+| `Theme.cs`           | 颜色、字体、图标（Segoe Fluent Icons / MDL2）、DWM    |
+| `docs/help/`         | CHM 帮助（英文）：源文件、截图、`build.ps1` → `docs/WinClose.chm`（应用中按 F1） |

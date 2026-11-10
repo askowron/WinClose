@@ -1,0 +1,36 @@
+[OPTIONS]
+Compatibility=1.1 or later
+Compiled file=..\WinClose.chm
+Contents file=toc.hhc
+Index file=index.hhk
+Default Window=main
+Default topic=index.htm
+Display compile progress=No
+Full-text search=Yes
+Binary TOC=No
+Binary Index=Yes
+Language=0x409 English (United States)
+Title=WinClose Help
+
+[WINDOWS]
+main="WinClose Help","toc.hhc","index.hhk","index.htm","index.htm",,,,,0x63520,240,0x10184E,[80,60,1180,820],,,,,,,0
+
+[FILES]
+index.htm
+main-window.htm
+countdown.htm
+automation.htm
+command-line.htm
+languages.htm
+how-it-works.htm
+faq.htm
+style.css
+images\main-window.png
+images\main-restart-delay.png
+images\main-signout.png
+images\language-menu.png
+images\countdown.png
+images\countdown-confirm.png
+images\countdown-urgent.png
+images\countdown-idle.png
+images\automation.png

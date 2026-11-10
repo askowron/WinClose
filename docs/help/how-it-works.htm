@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>How it works</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="header"><div class="app">WINCLOSE HELP</div><h1>How it works</h1></div>
+
+<p>WinClose does not shut down Windows by itself. It uses the <code>shutdown.exe</code> tool that is part of
+every Windows installation.</p>
+
+<table>
+<tr><th>Action</th><th>Command</th><th>Who performs it</th></tr>
+<tr><td>Shut down</td><td><code>shutdown /s /f /t &lt;seconds&gt; /d p:0:0 /c "&hellip;"</code></td><td>Windows &mdash; scheduled right away</td></tr>
+<tr><td>Restart</td><td><code>shutdown /r /f /t &lt;seconds&gt; /d p:0:0 /c "&hellip;"</code></td><td>Windows &mdash; scheduled right away</td></tr>
+<tr><td>Sign out</td><td><code>shutdown /l /f</code></td><td>WinClose &mdash; when the time is up</td></tr>
+<tr><td>Cancel</td><td><code>shutdown /a</code></td><td>&mdash;</td></tr>
+</table>
+
+<h2>Switches</h2>
+<table>
+<tr><th>Switch</th><th>Meaning</th></tr>
+<tr><td><code>/s</code>, <code>/r</code>, <code>/l</code></td><td>Shut down, restart, sign out</td></tr>
+<tr><td><code>/f</code></td><td>Force running applications to close without warning. Programs that would block shutdown
+(for example with an unsaved document) are closed anyway.</td></tr>
+<tr><td><code>/t</code></td><td>Delay in seconds</td></tr>
+<tr><td><code>/d p:0:0</code></td><td>Reason recorded in the system event log: <i>Other (Planned)</i></td></tr>
+<tr><td><code>/c</code></td><td>Comment recorded with the event, e.g. <i>WinClose: scheduled shutdown</i></td></tr>
+</table>
+
+<h2>Shutdown and restart</h2>
+<p>When you schedule a shutdown or restart, WinClose immediately hands the whole job to Windows with a delay
+(<code>/t</code>). From then on Windows itself is responsible for it, so:</p>
+<ul>
+<li>the action happens even if WinClose is closed or crashes;</li>
+<li>it can also be cancelled with <code>shutdown /a</code> from any console.</li>
+</ul>
+<p>Before scheduling, WinClose runs <code>shutdown /a</code> to remove any earlier scheduled shutdown
+(Windows does not allow two at the same time).</p>
+<p>As a safety net, if Windows is still running 15 seconds after the scheduled time, WinClose runs the action again
+with no delay.</p>
+
+<h2>Sign out</h2>
+<p><code>shutdown /l</code> does not support a delay. For sign-out WinClose therefore only counts down and runs
+<code>shutdown /l /f</code> itself when the countdown reaches zero.</p>
+<div class="warn"><b>Important:</b> a sign-out happens only if WinClose is still running at that moment.
+If WinClose is ended (e.g. from Task Manager), the user is <b>not</b> signed out.</div>
+
+<h2>Time limits</h2>
+<ul>
+<li>Settings window: up to 99 h 59 min (<i>After a delay</i>) or the next 24 hours (<i>At a time</i>).</li>
+<li>Command line: up to 10 years (the maximum accepted by <code>shutdown /t</code>).</li>
+</ul>
+
+<h2>Permissions</h2>
+<p>Ordinary users can normally shut down, restart and sign out their own session, so WinClose does not need to run
+as administrator. On managed computers a group policy can remove the right to shut down; <code>shutdown.exe</code>
+then fails and WinClose shows its error message.</p>
+
+<div class="footer">WinClose Help</div>
+</body>
+</html>

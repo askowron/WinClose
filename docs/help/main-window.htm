@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>Scheduling an action</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="header"><div class="app">WINCLOSE HELP</div><h1>Scheduling an action</h1></div>
+
+<p>When you start WinClose without parameters, the settings window opens. Choose what should
+happen and when, then click the large button at the bottom.</p>
+
+<table class="side"><tr>
+<td style="width:400px"><div class="shot"><img src="images/main-window.png" alt="Settings window" width="382" height="598">
+<div class="caption">Settings window &mdash; shutdown at a clock time</div></div></td>
+<td>
+<ol class="callouts">
+<li><b>Language button</b> (top-right, <code>EN</code>) &mdash; opens the <a href="languages.htm">language list</a>.</li>
+<li><b>Action</b> &mdash; <i>Shut down</i>, <i>Restart</i> or <i>Sign out</i>. The title, icon and the
+main button change to match the selected action.</li>
+<li><b>Time mode</b> &mdash; <i>At a time</i> or <i>After a delay</i>.</li>
+<li><b>Hour and minute spinners</b> &mdash; set the time (see below for ways to change them).</li>
+<li><b>Quick picks</b> &mdash; 15 min, 30 min, 1 h, 2 h from now.</li>
+<li><b>Summary card</b> &mdash; shows the exact day and time of the action and how long until it happens.
+It updates every second.</li>
+<li><b>Schedule button</b> &mdash; schedules the action and switches to the
+<a href="countdown.htm">countdown window</a>. The settings window is hidden.</li>
+<li><b>Automation</b> (bottom) &mdash; shows the automation status and opens the
+<a href="automation.htm">Automation</a> window.</li>
+</ol>
+</td>
+</tr></table>
+
+<h2>Choosing the action</h2>
+<table>
+<tr><th>Action</th><th>What happens</th></tr>
+<tr><td><b>Shut down</b></td><td>Windows is shut down. All applications are closed without saving.</td></tr>
+<tr><td><b>Restart</b></td><td>Windows is restarted. All applications are closed without saving.</td></tr>
+<tr><td><b>Sign out</b></td><td>The current user is signed out. Applications of this user are closed without saving.
+WinClose must stay running until the time is up (see <a href="how-it-works.htm">How it works</a>).</td></tr>
+</table>
+
+<h2>Choosing the time</h2>
+
+<h3>At a time</h3>
+<p>Enter a clock time in 24-hour format. If the time has already passed today, the action is scheduled for
+<b>tomorrow</b> &mdash; the summary card then shows <i>Tomorrow</i>. When this mode is selected the spinners are
+pre-set to one hour from now, rounded up to 5 minutes.</p>
+
+<h3>After a delay</h3>
+<p>Enter the number of hours (0&ndash;99) and minutes (0&ndash;59). The delay must be longer than 0 minutes;
+otherwise the schedule button is disabled and the summary says <i>Set the time</i>.</p>
+
+<table class="side"><tr>
+<td style="width:400px"><div class="shot"><img src="images/main-restart-delay.png" alt="Restart after a delay" width="382" height="598">
+<div class="caption">Restart after 1 h 30 min</div></div></td>
+<td style="width:400px"><div class="shot"><img src="images/main-signout.png" alt="Sign out at 23:00" width="382" height="598">
+<div class="caption">Sign out at 23:00</div></div></td>
+<td></td>
+</tr></table>
+
+<h3>Changing the spinner values</h3>
+<ul>
+<li>Click the upper or lower half of a spinner (the small arrows).</li>
+<li>Scroll the <b>mouse wheel</b> over a spinner.</li>
+<li>Use the <b>Up / Down</b> arrow keys when the spinner has focus.</li>
+<li><b>Type digits</b> directly.</li>
+<li>Minutes roll over into hours: going up from 59 sets 00 and adds an hour.</li>
+</ul>
+
+<h3>Quick picks</h3>
+<p>The <i>15 min</i>, <i>30 min</i>, <i>1 h</i> and <i>2 h</i> buttons set the time relative to now. In the
+<i>At a time</i> mode they set the corresponding clock time; in the <i>After a delay</i> mode they set the delay.</p>
+
+<h2>Scheduling</h2>
+<p>Press <b>F1</b> anywhere in the window to open this help.</p>
+
+<p>Click <b>Schedule shutdown</b> (or <i>Schedule restart</i> / <i>Schedule sign-out</i>), or press
+<b>Enter</b>. If <code>shutdown.exe</code> reports an error, a message box shows the details and nothing is scheduled.
+Otherwise the settings window disappears and the <a href="countdown.htm">countdown window</a> appears in the
+bottom-right corner of the screen.</p>
+
+<div class="note"><b>Tip:</b> the same can be done in one step from the
+<a href="command-line.htm">command line</a>, e.g. <code>WinClose.exe shutdown 22:30</code>.</div>
+
+<div class="footer">WinClose Help</div>
+</body>
+</html>

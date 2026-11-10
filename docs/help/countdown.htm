@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>The countdown window</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="header"><div class="app">WINCLOSE HELP</div><h1>The countdown window</h1></div>
+
+<p>After an action is scheduled, WinClose shows a small window in the bottom-right corner of the
+primary screen, just above the taskbar.</p>
+
+<div class="shot"><img src="images/countdown.png" alt="Countdown window" width="300" height="150">
+<div class="caption">Countdown to a scheduled shutdown</div></div>
+
+<ul>
+<li>The header shows the action and the exact day and time it will happen.</li>
+<li>The large clock shows the remaining time (<code>hh:mm:ss</code>; with more than 24 hours left,
+the number of days is shown in front).</li>
+<li>The progress bar shrinks as the time runs out.</li>
+<li>The window stays <b>on top</b> of other windows, does not appear in the taskbar or in Alt+Tab,
+and does not take focus away from the application you are working in.</li>
+<li>You can <b>drag</b> it anywhere with the mouse. If the screen layout changes (resolution, monitors),
+it moves back to the corner.</li>
+</ul>
+
+<h2>Last minute</h2>
+<p>During the last 60 seconds the clock, icon, progress bar and window border turn <b>red</b>.</p>
+
+<div class="shot"><img src="images/countdown-urgent.png" alt="Countdown in the last minute" width="300" height="150">
+<div class="caption">Less than a minute left before a restart</div></div>
+
+<h2>Cancelling</h2>
+<p>To cancel, click <b>Cancel</b>. To avoid accidental clicks, WinClose asks for confirmation:</p>
+
+<div class="shot"><img src="images/countdown-confirm.png" alt="Cancel confirmation" width="300" height="150">
+<div class="caption">Confirmation before cancelling</div></div>
+
+<ul>
+<li><b>Yes</b> &mdash; the scheduled action is cancelled (<code>shutdown /a</code>), the countdown window
+closes and the settings window appears again.</li>
+<li><b>No</b> &mdash; returns to the countdown; nothing changes.</li>
+</ul>
+
+<div class="note"><b>Note:</b> the countdown window cannot be closed with <b>Alt+F4</b>.
+Only the <i>Cancel</i> button (or the shutdown itself) closes it.</div>
+
+<h2>What happens at zero</h2>
+<table>
+<tr><th>Action</th><th>At zero</th></tr>
+<tr><td>Shut down / Restart</td><td>Windows performs the action it was given when you scheduled it.
+If Windows is still running 15 seconds later, WinClose forces the action once more.</td></tr>
+<tr><td>Sign out</td><td>WinClose itself signs the user out (<code>shutdown /l /f</code>).</td></tr>
+</table>
+
+<div class="footer">WinClose Help</div>
+</body>
+</html>

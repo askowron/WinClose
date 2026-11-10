@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>FAQ and troubleshooting</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="header"><div class="app">WINCLOSE HELP</div><h1>FAQ and troubleshooting</h1></div>
+
+<h3>Will I lose unsaved work?</h3>
+<p>Yes. WinClose forces applications to close (<code>/f</code>) and they cannot ask you to save.
+Save your work before the countdown ends.</p>
+
+<h3>How do I cancel?</h3>
+<p>Click <b>Cancel</b> in the <a href="countdown.htm">countdown window</a> and confirm with <b>Yes</b>.
+For a shutdown or restart you can also run <code>WinClose.exe --cancel</code> or <code>shutdown /a</code>.</p>
+
+<h3>I closed WinClose &mdash; will the shutdown still happen?</h3>
+<p>For <b>shutdown</b> and <b>restart</b>: yes, Windows itself performs it. For <b>sign-out</b>: no, WinClose must be
+running. See <a href="how-it-works.htm">How it works</a>.</p>
+
+<h3>The time I entered is in the past.</h3>
+<p>In the <i>At a time</i> mode a time that has already passed today means <b>tomorrow</b>. The summary card shows
+<i>Tomorrow</i> in that case.</p>
+
+<h3>The schedule button is greyed out.</h3>
+<p>In the <i>After a delay</i> mode the delay is 0 h 0 min. Set at least one minute.</p>
+
+<h3>An error message mentions "shutdown.exe" and an error code.</h3>
+<p>Windows refused the request. Common reasons:</p>
+<table>
+<tr><th>Code</th><th>Meaning</th></tr>
+<tr><td><code>5</code></td><td>Access denied &mdash; a policy prevents this user from shutting down the computer.</td></tr>
+<tr><td><code>1190</code></td><td>A shutdown is already scheduled. WinClose normally cancels it first; try again.</td></tr>
+<tr><td><code>1115</code></td><td>Windows is already shutting down.</td></tr>
+</table>
+
+<h3><code>--cancel</code> says there is nothing to cancel.</h3>
+<p>No shutdown or restart is currently scheduled in Windows. A <i>sign-out</i> countdown cannot be cancelled this way;
+use its <b>Cancel</b> button.</p>
+
+<h3>Nothing appears in the console when I run WinClose from cmd.</h3>
+<p>Messages are printed after the prompt returns, because Command Prompt does not wait for Windows applications.
+Press <b>Enter</b> to get a fresh prompt, or run <code>start /wait WinClose.exe ...</code>.</p>
+
+<h3>Can I move the countdown window?</h3>
+<p>Yes, drag it with the mouse. It always stays on top of other windows.</p>
+
+<h3>How do I stop the WinClose icon in the notification area?</h3>
+<p>Turn off all recurring actions and <i>Sign out when idle</i> in the <a href="automation.htm">Automation</a> window and
+click <b>Save</b>. The icon disappears and WinClose no longer starts with Windows. <i>Exit</i> in the icon menu stops it only
+until the next sign-in.</p>
+
+<h3>I was signed out while watching a video.</h3>
+<p>Idle sign-out only sees mouse and keyboard input. Increase the inactivity time or turn idle sign-out off.</p>
+
+<h3>A recurring shutdown did not happen.</h3>
+<p>Check that the entry is switched on, the day is selected and the WinClose icon is in the notification area. If the
+computer was off or nobody was signed in at the warning time, the action is skipped for that day.</p>
+
+<h3>How do I change the language?</h3>
+<p>See <a href="languages.htm">Languages</a>.</p>
+
+<div class="footer">WinClose Help</div>
+</body>
+</html>

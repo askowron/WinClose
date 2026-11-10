@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>Languages</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="header"><div class="app">WINCLOSE HELP</div><h1>Languages</h1></div>
+
+<p>The WinClose user interface is available in 10 languages:</p>
+
+<table>
+<tr><th>Language</th><th>Code</th><th>Language</th><th>Code</th></tr>
+<tr><td>English</td><td><code>en</code></td><td>Italiano</td><td><code>it</code></td></tr>
+<tr><td>Polski</td><td><code>pl</code></td><td>Portugu&ecirc;s</td><td><code>pt</code></td></tr>
+<tr><td>Deutsch</td><td><code>de</code></td><td>&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;</td><td><code>ru</code></td></tr>
+<tr><td>Fran&ccedil;ais</td><td><code>fr</code></td><td>&#20013;&#25991; (&#31616;&#20307;)</td><td><code>zh</code></td></tr>
+<tr><td>Espa&ntilde;ol</td><td><code>es</code></td><td>&#26085;&#26412;&#35486;</td><td><code>ja</code></td></tr>
+</table>
+
+<h2>Default language</h2>
+<p>By default WinClose uses the <b>Windows display language</b>. If that language is not one of the
+above, English is used.</p>
+
+<h2>Changing the language</h2>
+<table class="side"><tr>
+<td style="width:400px"><div class="shot"><img src="images/language-menu.png" alt="Language menu" width="382" height="598">
+<div class="caption">The language list</div></div></td>
+<td>
+<ol>
+<li>Click the language button in the top-right corner of the settings window (it shows the current
+language code, e.g. <code>EN</code>).</li>
+<li>Pick a language from the list. The window switches to it immediately &mdash; no restart is needed.</li>
+</ol>
+<p>The first entry, <b>System default</b>, shows which language Windows would give you (in brackets) and
+returns to following the Windows language.</p>
+
+<h3>Where the choice is stored</h3>
+<p>The choice is saved per user in the registry:</p>
+<pre>HKEY_CURRENT_USER\Software\WinClose
+    Language = "de-DE"</pre>
+<p>Choosing <i>System default</i> deletes the <code>Language</code> value.</p>
+
+<h3>Language for a single run</h3>
+<p>The <code>--lang</code> <a href="command-line.htm">command-line option</a> overrides the language for one
+run without changing the saved choice:</p>
+<pre>WinClose.exe --lang fr</pre>
+</td>
+</tr></table>
+
+<p>Command-line help and console messages are always in English.</p>
+
+<div class="footer">WinClose Help</div>
+</body>
+</html>

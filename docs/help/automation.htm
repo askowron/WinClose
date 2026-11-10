@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>Automation</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="header"><div class="app">WINCLOSE HELP</div><h1>Automation</h1></div>
+
+<p>Automation lets WinClose act on its own, without you scheduling anything each time:</p>
+<ul>
+<li><b>Recurring actions</b> &mdash; shut down, restart or sign out at a set time on selected days of the week
+(e.g. shut down every weekday at 23:00).</li>
+<li><b>Sign out when idle</b> &mdash; sign the user out after a period without any mouse or keyboard activity.</li>
+</ul>
+
+<p>Open it with the <b>Automation</b> button at the bottom of the settings window, from the tray icon menu, or with
+<code>WinClose.exe --automation</code>.</p>
+
+<table class="side"><tr>
+<td style="width:460px"><div class="shot"><img src="images/automation.png" alt="Automation window" width="442" height="632">
+<div class="caption">Two recurring actions and idle sign-out after 30 minutes</div></div></td>
+<td>
+<h2 style="margin-top:0">Recurring actions</h2>
+<p>Click <b>Add</b> to create a new entry. Each entry has:</p>
+<table>
+<tr><th>Control</th><th>Meaning</th></tr>
+<tr><td>Switch</td><td>Turns the entry on or off without deleting it.</td></tr>
+<tr><td>Action</td><td><i>Shut down</i>, <i>Restart</i> or <i>Sign out</i>.</td></tr>
+<tr><td>Time</td><td>Hour and minute (24-hour). Use the mouse wheel, the Up/Down keys or type digits.</td></tr>
+<tr><td>Days</td><td>Days of the week on which the action runs. An entry with no day selected never runs.</td></tr>
+<tr><td><span style="color:#e0a020">&#9888;</span> min</td><td>Warning: how many minutes before the time the
+<a href="countdown.htm">countdown window</a> appears (1&ndash;60).</td></tr>
+<tr><td>Bin icon</td><td>Deletes the entry.</td></tr>
+</table>
+<p>When the warning time comes, the action is scheduled and the countdown window appears, so you can still
+<b>cancel</b> it for that day. The next day it runs again as usual.</p>
+
+<h2>Sign out when idle</h2>
+<table>
+<tr><th>Setting</th><th>Meaning</th></tr>
+<tr><td>Inactivity</td><td>Minutes without mouse or keyboard input after which sign-out starts (1&ndash;99).</td></tr>
+<tr><td>Warning</td><td>Length of the countdown before signing out, in seconds (10&ndash;99).</td></tr>
+</table>
+</td>
+</tr></table>
+
+<div class="shot"><img src="images/countdown-idle.png" alt="Idle sign-out countdown" width="300" height="150">
+<div class="caption">Idle sign-out warning</div></div>
+
+<p>When the inactivity time is reached, a countdown appears with the text <i>No activity &ndash; signing out</i>.
+<b>Any mouse movement or key press cancels it automatically</b> &mdash; there is no need to click <i>Cancel</i>.
+If nobody reacts, the user is signed out (<code>shutdown /l /f</code>) and unsaved work is lost.</p>
+
+<div class="warn"><b>Note:</b> watching a video or a presentation without touching the mouse or keyboard counts as
+inactivity. Choose an inactivity time long enough for how the computer is used.</div>
+
+<h2>Saving and the background agent</h2>
+<p>Changes take effect after you click <b>Save</b>. While at least one recurring action is enabled (with at least one
+day) or idle sign-out is on:</p>
+<ul>
+<li>WinClose runs in the background with an icon in the <b>notification area</b> (system tray);</li>
+<li>it starts automatically when you sign in to Windows
+(<code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run</code>, value <code>WinClose</code>);</li>
+<li>no administrator rights are needed &mdash; everything is stored for the current user only.</li>
+</ul>
+<p>When you turn everything off and save, the background agent closes and the autostart entry is removed.</p>
+
+<h3>Tray icon menu</h3>
+<table>
+<tr><th>Item</th><th>Action</th></tr>
+<tr><td>Open WinClose</td><td>Opens the settings window for a one-off action.</td></tr>
+<tr><td>Automation&hellip;</td><td>Opens the Automation window (also on double-click of the icon).</td></tr>
+<tr><td>Exit</td><td>Stops the agent until the next sign-in. Recurring actions and idle sign-out do not run meanwhile.</td></tr>
+</table>
+<p>Hovering over the icon shows a summary, e.g. <i>Automation: 2 recurring &middot; idle sign-out after 30 min</i>.</p>
+
+<h2>Details</h2>
+<ul>
+<li>A recurring action starts only between its warning time and its time. If the computer was off or you were not
+signed in at that moment, the action is skipped for that day &mdash; it does not run later. Thanks to this, a recurring
+restart does not repeat after the computer comes back up.</li>
+<li>While a countdown is shown, no other automatic action starts.</li>
+<li>Automation works only while a user is signed in, because the agent runs in the user's session.</li>
+<li>Scheduling a recurring shutdown or restart replaces any shutdown that was scheduled before
+(see <a href="how-it-works.htm">How it works</a>).</li>
+<li>Settings are stored in <code>HKCU\Software\WinClose</code>, value <code>Automation</code>.</li>
+</ul>
+
+<div class="footer">WinClose Help</div>
+</body>
+</html>

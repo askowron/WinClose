@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>Command line</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="header"><div class="app">WINCLOSE HELP</div><h1>Command line</h1></div>
+
+<p>WinClose can be controlled with command-line parameters &mdash; useful in shortcuts, batch files,
+PowerShell scripts and Windows Task Scheduler.</p>
+
+<h2>Syntax</h2>
+<pre>WinClose.exe [action] [time] [options]</pre>
+
+<p>Parameters can be given in any order. Option names are not case-sensitive and may be written
+as <code>--option value</code> or <code>--option=value</code>.</p>
+
+<h2>Action</h2>
+<table>
+<tr><th>Parameter</th><th>Aliases</th><th>Meaning</th></tr>
+<tr><td><code>shutdown</code></td><td><code>s</code>, <code>poweroff</code>, <code>off</code></td><td>Shut down Windows</td></tr>
+<tr><td><code>restart</code></td><td><code>r</code>, <code>reboot</code></td><td>Restart Windows</td></tr>
+<tr><td><code>logoff</code></td><td><code>l</code>, <code>logout</code>, <code>signout</code>, <code>sign-out</code></td><td>Sign out the current user</td></tr>
+</table>
+
+<h2>Time</h2>
+<table>
+<tr><th>Parameter</th><th>Meaning</th><th>Examples</th></tr>
+<tr><td><code>--at HH:mm</code></td><td>At a clock time (24-hour). If the time has already passed today, tomorrow.</td>
+<td><code>--at 22:30</code>, <code>--at 7:05</code>, <code>--at 23.15</code></td></tr>
+<tr><td><code>--in &lt;duration&gt;</code></td><td>After a delay.</td>
+<td><code>--in 90</code> (minutes), <code>--in 45m</code>, <code>--in 1h30m</code>, <code>--in 2h</code>,
+<code>--in 1d2h</code>, <code>--in 90s</code>, <code>--in 1:30</code> (h:mm)</td></tr>
+<tr><td><code>HH:mm</code></td><td>A value <b>with a colon</b> given without an option is a clock time.</td><td><code>22:30</code></td></tr>
+<tr><td><code>&lt;duration&gt;</code></td><td>Any other value given without an option is a delay.</td><td><code>45m</code>, <code>1h30m</code>, <code>90</code></td></tr>
+</table>
+
+<p>Duration units: <code>d</code> days, <code>h</code> hours, <code>m</code> or <code>min</code> minutes,
+<code>s</code> seconds. A plain number means minutes. Only one time may be given.</p>
+
+<div class="note"><b>Note:</b> <code>1:30</code> means <i>01:30 at night</i> when given on its own, but
+<i>1 hour 30 minutes</i> after <code>--in</code>.</div>
+
+<h2>Options</h2>
+<table>
+<tr><th>Option</th><th>Meaning</th></tr>
+<tr><td><code>--no-window</code><br><code>--quiet</code>, <code>-q</code></td>
+<td>Schedule and exit immediately without showing the countdown window. Only for <i>shutdown</i> and
+<i>restart</i> &mdash; sign-out needs WinClose to keep running. Requires an action and a time.</td></tr>
+<tr><td><code>--cancel</code><br><code>-a</code>, <code>/a</code>, <code>--abort</code></td>
+<td>Cancel a scheduled shutdown or restart and exit.</td></tr>
+<tr><td><code>--lang &lt;code&gt;</code></td>
+<td>Use this UI language for this run only (not saved): <code>en pl de fr es it pt ru zh ja</code>.</td></tr>
+<tr><td><code>--automation</code></td><td>Open the <a href="automation.htm">Automation</a> window.</td></tr>
+<tr><td><code>--background</code></td><td>Run the automation agent in the notification area. WinClose adds this to Windows
+autostart itself when automation is turned on; it exits at once if automation is off.</td></tr>
+<tr><td><code>--help</code><br><code>-h</code>, <code>/?</code></td><td>Show the command-line help.</td></tr>
+</table>
+
+<h2>Behaviour</h2>
+<table>
+<tr><th>Given</th><th>Result</th></tr>
+<tr><td>Action <b>and</b> time</td><td>The action is scheduled immediately and the
+<a href="countdown.htm">countdown window</a> appears (or nothing with <code>--no-window</code>).
+If the countdown is cancelled, the settings window opens.</td></tr>
+<tr><td>Only an action, or only a time</td><td>The settings window opens with the given values pre-filled.
+Nothing is scheduled until you click the schedule button.</td></tr>
+<tr><td>Nothing</td><td>The settings window opens with default values.</td></tr>
+</table>
+
+<h2>Output and exit codes</h2>
+<p>When started from <b>Command Prompt</b> or <b>PowerShell</b>, WinClose writes help, confirmations and errors
+to that console. When started any other way (shortcut, Explorer, Run dialog), help and errors are shown in a
+message box; confirmations are not shown.</p>
+
+<table>
+<tr><th>Exit code</th><th>Meaning</th></tr>
+<tr><td><code>0</code></td><td>Success</td></tr>
+<tr><td><code>1</code></td><td><code>shutdown.exe</code> reported an error, or <code>--cancel</code> found nothing to cancel</td></tr>
+<tr><td><code>2</code></td><td>Invalid parameters</td></tr>
+</table>
+
+<p>Because WinClose is a Windows application, Command Prompt does not wait for it. To read the exit code, use
+<code>start /wait</code> in cmd or <code>Start-Process -Wait -PassThru</code> in PowerShell.</p>
+
+<h2>Examples</h2>
+<pre><span class="c">:: Shut down at 22:30 (tomorrow if it is already later)</span>
+WinClose.exe shutdown 22:30
+
+<span class="c">:: Restart in 45 minutes</span>
+WinClose.exe restart --in 45m
+
+<span class="c">:: Sign out in 1 hour 30 minutes, English UI</span>
+WinClose.exe logoff 1h30m --lang en
+
+<span class="c">:: Shut down in 2 hours, no window (e.g. from Task Scheduler)</span>
+WinClose.exe s 2h --no-window
+
+<span class="c">:: Cancel a scheduled shutdown / restart</span>
+WinClose.exe --cancel
+
+<span class="c">:: Open the settings window pre-set to "Restart"</span>
+WinClose.exe restart
+
+<span class="c">:: Check the exit code in cmd</span>
+start /wait WinClose.exe restart 30m --no-window
+echo %ERRORLEVEL%</pre>
+
+<h3>PowerShell</h3>
+<pre>$p = Start-Process WinClose.exe -ArgumentList 'shutdown','--in','2h','--no-window' -Wait -PassThru
+$p.ExitCode</pre>
+
+<h3>Desktop shortcut</h3>
+<p>Create a shortcut to <code>WinClose.exe</code> and add the parameters to the <i>Target</i> field, e.g.
+<code>"C:\Tools\WinClose\WinClose.exe" shutdown 1h</code>. Double-clicking it starts a one-hour shutdown
+countdown.</p>
+
+<div class="note"><b>Tip:</b> for actions that repeat on certain days, the built-in
+<a href="automation.htm">Automation</a> is simpler than Task Scheduler.</div>
+
+<h3>Task Scheduler</h3>
+<p>To shut down every weekday at 23:00 with a 5-minute warning, create a task triggered at 22:55 with the action
+<i>Start a program</i>: program <code>WinClose.exe</code>, arguments <code>shutdown 5m</code>. The countdown
+window lets the user cancel it.</p>
+
+<div class="warn"><b>Note:</b> scheduling a new shutdown or restart (and <code>--cancel</code>) removes any
+shutdown or restart that was scheduled before, including one scheduled by another program with
+<code>shutdown /t</code>. <code>--cancel</code> does not stop a <i>sign-out</i> countdown in a running WinClose
+window &mdash; use its <i>Cancel</i> button.</div>
+
+<div class="footer">WinClose Help</div>
+</body>
+</html>
