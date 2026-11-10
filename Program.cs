@@ -11,6 +11,15 @@ internal static class Program
 
 #if DEBUG
         // Tylko Debug: zrzuty ekranu do dokumentacji (bez planowania czegokolwiek).
+        // Tylko Debug: podgląd wygaszacza (okno odliczania w trybie Preview – nic nie jest planowane).
+        if (args.Length == 1 && args[0] == "--preview-saver")
+        {
+            L.Use(Settings.Language);
+            var cd = new CountdownForm(PowerAction.Shutdown, DateTime.Now.AddMinutes(42).AddSeconds(30)) { Preview = true };
+            cd.Shown += (_, _) => cd.BeginInvoke(() => cd.ShowSaver(onClosed: Application.Exit));
+            Application.Run(cd);
+            return ExitOk;
+        }
         if (args.Length is 2 or 3 && args[0] == "--doc-screenshots")
         {
             DocScreenshots.Run(args[1], args.Length == 3 ? args[2] : "en");

@@ -256,7 +256,7 @@ internal sealed class CountdownForm : Form
     }
 
     /// <summary>Pełnoekranowy wygaszacz z pozostałym czasem; zamyka go dowolna aktywność.</summary>
-    internal void ShowSaver()
+    internal void ShowSaver(Action? onClosed = null)
     {
         if (_rain is not null) return;
         SetConfirm(false);
@@ -265,6 +265,7 @@ internal sealed class CountdownForm : Form
         {
             _rain = null;
             if (!IsDisposed) { TopMost = false; TopMost = true; }
+            onClosed?.Invoke();
         };
     }
 

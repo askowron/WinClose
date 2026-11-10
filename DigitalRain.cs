@@ -68,22 +68,27 @@ internal sealed class DigitalRainForm : Form
 {
     // Katakana półszerokości (część lustrzanie odbita), cyfry i kilka symboli
     private const string Charset = "ｦｱｳｴｵｶｷｹｺｻｼｽｾｿﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ0123456789Z:.\"=*+-<>¦|";
-    private static readonly Color Head = Color.FromArgb(215, 255, 220);
-    private static readonly Color Trail = Color.FromArgb(40, 230, 90);
+    private static readonly Color Head = Color.FromArgb(225, 255, 230);
+    private static readonly Color Glow = Color.FromArgb(60, 255, 110);
+    // trzy „głębokości”: bliskie jasne, średnie, dalekie ciemne
+    private static readonly Color[] Trails = [Color.FromArgb(70, 255, 110), Color.FromArgb(30, 190, 70), Color.FromArgb(15, 110, 40)];
     private static readonly Color TimeColor = Color.FromArgb(140, 255, 160);
     private static readonly Color UrgentColor = Color.FromArgb(255, 95, 95);
+    private const int StreamsPerColumn = 2;
 
     private readonly Func<RainStatus> _status;
     private readonly System.Windows.Forms.Timer _frame = new() { Interval = 40 };
     private readonly Random _rnd = new();
     private Bitmap? _canvas;
     private Graphics? _cg;
-    private Bitmap[] _headGlyphs = [], _trailGlyphs = [];
-    private int _cell, _rows;
+    private Bitmap[] _headGlyphs = [];
+    private Bitmap[][] _trailGlyphs = [];
+    private int _cell, _rows, _cols, _pad;
     private float[] _y = [], _speed = [];
-    private int[] _lastRow = [];
+    private int[] _lastRow = [], _depth = [];
     private Point _mouseAt = Point.Empty;
     private Font? _fTime, _fHead, _fHint;
+    private readonly SolidBrush _fade = new(Color.FromArgb(13, 0, 0, 0));
 
     public event EventHandler? UserInput;
     public bool IsPrimary { get; }
@@ -118,14 +123,17 @@ internal sealed class DigitalRainForm : Form
         base.OnShown(e);
         Bounds = Screen.FromHandle(Handle).Bounds; // po skalowaniu DPI
         Setup();
+        for (int i = 0; i < 90; i++) Step(paint: false); // od razu pełny ekran
+        Invalidate();
         _frame.Start();
     }
 
     private void Setup()
     {
         float scale = DeviceDpi / 96f;
-        _cell = Math.Max(12, (int)(18 * scale));
-        int cols = ClientSize.Width / _cell + 1;
+        _cell = Math.Max(14, (int)(22 * scale));
+        _pad = _cell / 2;
+        _cols = ClientSize.Width / _cell + 1;
         _rows = ClientSize.Height / _cell + 1;
 
         _canvas = new Bitmap(ClientSize.Width, ClientSize.Height, PixelFormat.Format32bppPArgb);
@@ -134,14 +142,17 @@ internal sealed class DigitalRainForm : Form
         _cg.CompositingQuality = CompositingQuality.HighSpeed;
         _cg.InterpolationMode = InterpolationMode.NearestNeighbor;
 
-        using var font = new Font(PickFont(), _cell * 0.72f, GraphicsUnit.Pixel);
-        _headGlyphs = Charset.Select((c, i) => Glyph(c, font, Head, mirror: i % 3 == 0 && c > 0xFF00)).ToArray();
-        _trailGlyphs = Charset.Select((c, i) => Glyph(c, font, Trail, mirror: i % 3 == 0 && c > 0xFF00)).ToArray();
+        using var font = new Font(PickFont(), _cell * 0.86f, FontStyle.Bold, GraphicsUnit.Pixel);
+        static bool Mirror(int i, char c) => i % 3 == 0 && c > 0xFF00;
+        _headGlyphs = Charset.Select((c, i) => HeadGlyph(c, font, Mirror(i, c))).ToArray();
+        _trailGlyphs = Trails.Select(color => Charset.Select((c, i) => Glyph(c, font, color, Mirror(i, c))).ToArray()).ToArray();
 
-        _y = new float[cols];
-        _speed = new float[cols];
-        _lastRow = new int[cols];
-        for (int i = 0; i < cols; i++) Reset(i, initial: true);
+        int n = _cols * StreamsPerColumn;
+        _y = new float[n];
+        _speed = new float[n];
+        _lastRow = new int[n];
+        _depth = new int[n];
+        for (int i = 0; i < n; i++) Reset(i, initial: true);
     }
 
     private static string PickFont()
@@ -152,68 +163,115 @@ internal sealed class DigitalRainForm : Form
         return FontFamily.GenericMonospace.Name;
     }
 
+    private static readonly StringFormat Centered = new(StringFormat.GenericTypographic)
+    {
+        Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center,
+    };
+
+    /// <summary>Znak śladu na nieprzezroczystym czarnym polu (zastępuje poprzedni znak w komórce).</summary>
     private Bitmap Glyph(char c, Font font, Color color, bool mirror)
     {
         var bmp = new Bitmap(_cell, _cell, PixelFormat.Format32bppPArgb);
         using (var g = Graphics.FromImage(bmp))
         {
             g.Clear(Color.Black);
-            // GDI (TextRenderer) dobiera czcionkę zastępczą dla katakany, jeśli wybrana jej nie ma
-            TextRenderer.DrawText(g, c.ToString(), font, new Rectangle(0, 0, _cell, _cell), color, Color.Black,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
+            using var b = new SolidBrush(color);
+            g.DrawString(c.ToString(), font, b, new RectangleF(0, 0, _cell, _cell), Centered);
         }
         if (mirror) bmp.RotateFlip(RotateFlipType.RotateNoneFlipX);
         return bmp;
     }
 
-    private void Reset(int col, bool initial = false)
+    /// <summary>Jasna „głowa” strumienia z rozmytą poświatą (przezroczyste tło, większa od komórki).</summary>
+    private Bitmap HeadGlyph(char c, Font font, bool mirror)
     {
-        _y[col] = initial ? -_rnd.Next(0, _rows * 2) : -_rnd.Next(0, _rows / 2 + 1);
-        _speed[col] = 0.35f + (float)_rnd.NextDouble() * 0.65f;
-        _lastRow[col] = int.MinValue;
+        int size = _cell + _pad * 2;
+        var bmp = new Bitmap(size, size, PixelFormat.Format32bppPArgb);
+        using (var g = Graphics.FromImage(bmp))
+        {
+            g.Clear(Color.Transparent);
+            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
+
+            // poświata: znak narysowany w małej skali i powiększony = rozmycie
+            int small = Math.Max(4, size / 5);
+            using (var tiny = new Bitmap(small, small, PixelFormat.Format32bppPArgb))
+            {
+                using (var tg = Graphics.FromImage(tiny))
+                {
+                    tg.Clear(Color.Transparent);
+                    tg.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
+                    using var fs = new Font(font.FontFamily, Math.Max(1f, font.Size * small / size * 1.25f), FontStyle.Bold, GraphicsUnit.Pixel);
+                    using var gb = new SolidBrush(Color.FromArgb(170, Glow));
+                    tg.DrawString(c.ToString(), fs, gb, new RectangleF(0, 0, small, small), Centered);
+                }
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                g.DrawImage(tiny, new Rectangle(0, 0, size, size));
+            }
+            using var hb = new SolidBrush(Head);
+            g.DrawString(c.ToString(), font, hb, new RectangleF(_pad, _pad, _cell, _cell), Centered);
+        }
+        if (mirror) bmp.RotateFlip(RotateFlipType.RotateNoneFlipX);
+        return bmp;
     }
 
-    private void Step()
+    private void Reset(int i, bool initial = false)
+    {
+        // na starcie strumienie rozłożone po całej wysokości – ekran pełny od razu
+        _y[i] = initial ? _rnd.Next(-_rows, _rows) : -_rnd.Next(0, _rows / 3 + 1);
+        _depth[i] = _rnd.Next(10) switch { < 4 => 0, < 8 => 1, _ => 2 };
+        float baseSpeed = _depth[i] switch { 0 => 0.75f, 1 => 0.55f, _ => 0.38f };
+        _speed[i] = baseSpeed * (0.75f + (float)_rnd.NextDouble() * 0.5f);
+        _lastRow[i] = int.MinValue;
+    }
+
+    private void Step() => Step(paint: true);
+
+    private void Step(bool paint)
     {
         if (_cg is null) return;
 
-        // wygaszanie śladu
-        using (var fade = new SolidBrush(Color.FromArgb(24, 0, 0, 0)))
-            _cg.FillRectangle(fade, 0, 0, _canvas!.Width, _canvas.Height);
+        // powolne wygaszanie = długie ślady
+        _cg.FillRectangle(_fade, 0, 0, _canvas!.Width, _canvas.Height);
 
-        for (int col = 0; col < _y.Length; col++)
+        for (int i = 0; i < _y.Length; i++)
         {
-            _y[col] += _speed[col];
-            int row = (int)_y[col];
-            if (row == _lastRow[col]) continue;
+            int col = i % _cols;
+            _y[i] += _speed[i];
+            int row = (int)_y[i];
+            if (row == _lastRow[i]) continue;
 
-            // poprzednia „głowa” staje się zielona, nowa jest jasna
-            if (_lastRow[col] >= 0) DrawCell(_trailGlyphs, col, _lastRow[col]);
-            if (row >= 0 && row < _rows) DrawCell(_headGlyphs, col, row);
-            _lastRow[col] = row;
+            // poprzednia „głowa” staje się zielona, nowa jest jasna i świeci
+            if (_lastRow[i] >= 0 && _lastRow[i] < _rows) DrawTrail(_depth[i], col, _lastRow[i]);
+            if (row >= 0 && row < _rows) DrawHead(col, row);
+            _lastRow[i] = row;
 
-            if (row > _rows + _rnd.Next(0, _rows / 2 + 1)) Reset(col);
+            if (row > _rows + _rnd.Next(0, _rows / 3 + 1)) Reset(i);
         }
 
-        // przypadkowe migotanie znaków w śladach
-        for (int i = 0; i < _y.Length / 6; i++)
+        // znaki w śladach zmieniają się w trakcie, czasem któryś rozbłyskuje
+        for (int k = 0; k < _cols; k++)
         {
-            int col = _rnd.Next(_y.Length);
-            int row = _lastRow[col] - 1 - _rnd.Next(0, 12);
-            if (row >= 0 && row < _rows) DrawCell(_trailGlyphs, col, row, alpha: 0.6f);
+            int i = _rnd.Next(_y.Length);
+            int row = _lastRow[i] - 1 - _rnd.Next(0, _rows / 2 + 1);
+            if (row < 0 || row >= _rows) continue;
+            if (_rnd.Next(30) == 0) DrawHead(i % _cols, row);
+            else DrawTrail(_depth[i], i % _cols, row);
         }
 
-        Invalidate();
+        if (paint) Invalidate();
     }
 
-    private void DrawCell(Bitmap[] set, int col, int row, float alpha = 1f)
+    private void DrawTrail(int depth, int col, int row)
     {
-        var glyph = set[_rnd.Next(set.Length)];
-        var dest = new Rectangle(col * _cell, row * _cell, _cell, _cell);
-        if (alpha >= 1f) { _cg!.DrawImageUnscaled(glyph, dest.Location); return; }
-        using var ia = new ImageAttributes();
-        ia.SetColorMatrix(new ColorMatrix { Matrix33 = alpha });
-        _cg!.DrawImage(glyph, dest, 0, 0, _cell, _cell, GraphicsUnit.Pixel, ia);
+        var set = _trailGlyphs[depth];
+        _cg!.DrawImageUnscaled(set[_rnd.Next(set.Length)], col * _cell, row * _cell);
+    }
+
+    private void DrawHead(int col, int row)
+    {
+        _cg!.FillRectangle(Brushes.Black, col * _cell, row * _cell, _cell, _cell);
+        _cg.DrawImageUnscaled(_headGlyphs[_rnd.Next(_headGlyphs.Length)], col * _cell - _pad, row * _cell - _pad);
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -282,7 +340,8 @@ internal sealed class DigitalRainForm : Form
         _frame.Dispose();
         _cg?.Dispose();
         _canvas?.Dispose();
-        foreach (var b in _headGlyphs.Concat(_trailGlyphs)) b.Dispose();
+        foreach (var b in _headGlyphs.Concat(_trailGlyphs.SelectMany(t => t))) b.Dispose();
+        _fade.Dispose();
         _fTime?.Dispose(); _fHead?.Dispose(); _fHint?.Dispose();
         base.OnFormClosed(e);
     }
