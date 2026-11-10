@@ -9,6 +9,12 @@
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <!-- Kontrolki tworzone w kodzie, bez Designera -->
     <NoWarn>$(NoWarn);WFO1000</NoWarn>
+
+    <!-- Wersja: 1.0.x – numer poprawki nadaje GitHub Actions (-p:Version=1.0.N) -->
+    <Version>1.0.0</Version>
+    <Product>WinClose</Product>
+    <Description>Scheduled forced shutdown, restart and sign-out for Windows</Description>
+    <Copyright>© 2026 Adam Skowroński</Copyright>
   </PropertyGroup>
 
   <ItemGroup>

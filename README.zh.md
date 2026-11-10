@@ -80,6 +80,10 @@ WinClose.exe --cancel
 - 关机和重启由 Windows 本身计划，因此即使关闭 WinClose 也会执行。如果到时 15 秒后系统仍在运行，应用会再次强制执行。
 - `shutdown /l` 不支持延迟，因此注销由 WinClose 自己执行。WinClose 必须一直运行到倒计时结束。
 
+## 下载
+
+可在 [Releases](https://github.com/askowron/WinClose/releases/latest) 页面下载现成版本：`WinClose-…-win-x64.zip` 需要 .NET 10 Desktop Runtime，`…-self-contained.zip` 无需安装 .NET。每次推送到 `master` 时，GitHub Actions 会自动创建新版本（1.0.N）。
+
 ## 系统要求
 
 - Windows 10 / 11

@@ -2,6 +2,8 @@
 
 # WinClose
 
+[![Release](https://github.com/askowron/WinClose/actions/workflows/release.yml/badge.svg)](https://github.com/askowron/WinClose/actions/workflows/release.yml) [![Latest release](https://img.shields.io/github/v/release/askowron/WinClose)](https://github.com/askowron/WinClose/releases/latest)
+
 A small Windows Forms app for scheduling a **forced** shutdown, restart or sign-out of Windows at a set time or after a delay.
 
 ## Features
@@ -79,6 +81,10 @@ The app uses the built-in `shutdown.exe`:
 
 - Shutdown and restart are scheduled by Windows itself, so they happen even if WinClose is closed. If the system is still running 15 s after the deadline, the app forces the action again.
 - `shutdown /l` does not support a delay, so sign-out is performed by WinClose itself. WinClose must keep running until the countdown ends.
+
+## Download
+
+Ready-to-run builds are on the [Releases](https://github.com/askowron/WinClose/releases/latest) page: `WinClose-…-win-x64.zip` needs the .NET 10 Desktop Runtime, `…-self-contained.zip` runs without installing .NET. A new release (version 1.0.N) is created automatically by GitHub Actions on every push to `master`.
 
 ## Requirements
 

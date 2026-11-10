@@ -80,6 +80,10 @@ WinClose.exe --cancel
 - シャットダウンと再起動は Windows 自身が予約するため、WinClose を閉じても実行されます。予定時刻の 15 秒後もシステムが動作している場合、アプリが再度強制実行します。
 - `shutdown /l` は遅延に対応していないため、サインアウトは WinClose 自身が行います。カウントダウンが終わるまで WinClose を起動しておく必要があります。
 
+## ダウンロード
+
+ビルド済みファイルは [Releases](https://github.com/askowron/WinClose/releases/latest) ページにあります。`WinClose-…-win-x64.zip` には .NET 10 Desktop Runtime が必要で、`…-self-contained.zip` は .NET をインストールせずに動作します。`master` へ push するたびに GitHub Actions が新しいリリース（バージョン 1.0.N）を自動作成します。
+
 ## 必要環境
 
 - Windows 10 / 11

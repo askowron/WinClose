@@ -1,0 +1,83 @@
+name: Release
+
+# Każde wypchnięcie na master = nowe wydanie v1.0.N (N = liczba dotychczasowych wydań, od 0).
+# Commit z [skip ci] w opisie nie tworzy wydania.
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Version
+        id: ver
+        shell: pwsh
+        run: |
+          # kolejny numer = liczba istniejących tagów v1.0.* (pierwsze wydanie: 1.0.0)
+          $n = @(git tag -l 'v1.0.*').Count
+          $v = "1.0.$n"
+          "version=$v" >> $env:GITHUB_OUTPUT
+          "tag=v$v"    >> $env:GITHUB_OUTPUT
+          Write-Host "Version: $v"
+
+      - name: Publish
+        shell: pwsh
+        run: |
+          $v = '${{ steps.ver.outputs.version }}'
+          $common = @('WinClose.csproj', '-c', 'Release', '-r', 'win-x64',
+                      '-p:PublishSingleFile=true', "-p:Version=$v", '-p:DebugType=none')
+
+          # wymaga zainstalowanego .NET 10 Desktop Runtime – mały plik
+          dotnet publish @common --self-contained false -o out/fd
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+          # samodzielny – działa bez instalowania .NET
+          dotnet publish @common --self-contained true -p:EnableCompressionInSingleFile=true -o out/sc
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+          New-Item -ItemType Directory dist | Out-Null
+          foreach ($d in 'fd', 'sc') { Copy-Item README.md, LICENSE -Destination "out/$d" -ErrorAction SilentlyContinue }
+          Compress-Archive out/fd/* "dist/WinClose-$v-win-x64.zip"
+          Compress-Archive out/sc/* "dist/WinClose-$v-win-x64-self-contained.zip"
+          Get-ChildItem dist | Format-Table Name, Length
+
+      - name: Create release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v   = '${{ steps.ver.outputs.version }}'
+          $tag = '${{ steps.ver.outputs.tag }}'
+          $notes = @"
+          ## Downloads
+
+          | File | Requirements |
+          |------|--------------|
+          | ``WinClose-$v-win-x64.zip`` | Windows 10/11 x64 with [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) |
+          | ``WinClose-$v-win-x64-self-contained.zip`` | Windows 10/11 x64, no .NET installation needed |
+
+          Unzip and run ``WinClose.exe``. ``WinClose.chm`` is the help file (F1).
+
+          "@
+          gh release create $tag dist/*.zip `
+            --target $env:GITHUB_SHA `
+            --title "WinClose $v" `
+            --notes $notes `
+            --generate-notes

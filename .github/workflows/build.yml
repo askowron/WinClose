@@ -1,0 +1,23 @@
+name: Build
+
+# Kontrola kompilacji dla pull requestów i ręcznego uruchomienia.
+# Wypchnięcie na master obsługuje release.yml (kompilacja + Release).
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build (Release)
+        run: dotnet build WinClose.csproj -c Release
+
+      - name: Build (Debug)
+        run: dotnet build WinClose.csproj -c Debug

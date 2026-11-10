@@ -80,6 +80,10 @@ La aplicación usa la herramienta `shutdown.exe` incluida en Windows:
 - El apagado y el reinicio los programa el propio Windows, así que se producen aunque WinClose se cierre. Si el sistema sigue funcionando 15 s después de la hora, la aplicación vuelve a forzar la acción.
 - `shutdown /l` no admite retardo, por lo que el cierre de sesión lo realiza WinClose. WinClose debe seguir abierto hasta que termine la cuenta atrás.
 
+## Descarga
+
+Las versiones listas para usar están en [Releases](https://github.com/askowron/WinClose/releases/latest): `WinClose-…-win-x64.zip` requiere .NET 10 Desktop Runtime, `…-self-contained.zip` funciona sin instalar .NET. GitHub Actions crea automáticamente una nueva versión (1.0.N) con cada push a `master`.
+
 ## Requisitos
 
 - Windows 10 / 11

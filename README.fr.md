@@ -80,6 +80,10 @@ L'application utilise l'outil `shutdown.exe` intégré à Windows :
 - L'arrêt et le redémarrage sont planifiés par Windows lui-même : ils ont lieu même si WinClose est fermé. Si le système tourne encore 15 s après l'échéance, l'application force à nouveau l'action.
 - `shutdown /l` ne prend pas en charge de délai, donc WinClose effectue lui-même la déconnexion. WinClose doit rester ouvert jusqu'à la fin du compte à rebours.
 
+## Téléchargement
+
+Les versions prêtes à l'emploi sont sur la page [Releases](https://github.com/askowron/WinClose/releases/latest) : `WinClose-…-win-x64.zip` nécessite le .NET 10 Desktop Runtime, `…-self-contained.zip` fonctionne sans installer .NET. Une nouvelle version (1.0.N) est créée automatiquement par GitHub Actions à chaque push sur `master`.
+
 ## Prérequis
 
 - Windows 10 / 11

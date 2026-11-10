@@ -80,6 +80,10 @@ Die App verwendet das in Windows enthaltene `shutdown.exe`:
 - Herunterfahren und Neustart plant Windows selbst, sie finden also auch statt, wenn WinClose beendet wird. Läuft das System 15 s nach Ablauf noch, erzwingt die App die Aktion erneut.
 - `shutdown /l` unterstützt keine Verzögerung, deshalb führt WinClose die Abmeldung selbst aus. WinClose muss bis zum Ende des Countdowns laufen.
 
+## Download
+
+Fertige Builds gibt es unter [Releases](https://github.com/askowron/WinClose/releases/latest): `WinClose-…-win-x64.zip` benötigt die .NET 10 Desktop Runtime, `…-self-contained.zip` läuft ohne .NET-Installation. Bei jedem Push auf `master` erstellt GitHub Actions automatisch ein neues Release (Version 1.0.N).
+
 ## Voraussetzungen
 
 - Windows 10 / 11
