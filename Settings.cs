@@ -41,8 +41,9 @@ internal static class Settings
     /// <summary>Po ilu minutach bezczynności (1–99) włączyć wygaszacz.</summary>
     public static int RainSaverMinutes
     {
-        get => Math.Clamp(GetInt("RainSaverMinutes", 2), 1, 99);
-        set => SetInt("RainSaverMinutes", Math.Clamp(value, 1, 99));
+        // 0 = wygaszacz od razu po rozpoczęciu odliczania
+        get => Math.Clamp(GetInt("RainSaverMinutes", 2), 0, 99);
+        set => SetInt("RainSaverMinutes", Math.Clamp(value, 0, 99));
     }
 
     private static int GetInt(string name, int fallback)

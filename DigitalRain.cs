@@ -8,14 +8,15 @@ internal sealed record RainStatus(string Header, string Time, bool Urgent);
 
 /// <summary>
 /// Wygaszacz „cyfrowy deszcz” na czas odliczania: pełny ekran na każdym monitorze, spadające znaki
-/// i pozostały czas na środku. Dowolny ruch myszy lub klawisz zamyka wygaszacz (odliczanie trwa dalej).
+/// i pozostały czas na środku. Zamyka go tylko przycisk ✕ w ramce lub Esc (odliczanie trwa dalej);
+/// ruch myszy jedynie pokazuje kursor.
 /// </summary>
 internal sealed class DigitalRain
 {
     private readonly List<DigitalRainForm> _forms = [];
-    private readonly System.Windows.Forms.Timer _watch = new() { Interval = 100 };
-    private readonly DateTime _shownAt = DateTime.Now;
-    private uint? _baseline;
+    private readonly System.Windows.Forms.Timer _watch = new() { Interval = 200 };
+    private DateTime _movedAt;
+    private bool _cursorHidden;
     private bool _closed;
 
     public event EventHandler? Closed;
@@ -25,10 +26,11 @@ internal sealed class DigitalRain
         foreach (var screen in Screen.AllScreens)
         {
             var f = new DigitalRainForm(screen, status);
-            f.UserInput += (_, _) => Close();
+            f.CloseRequested += (_, _) => Close();
+            f.MouseActivity += (_, _) => ShowCursor();
             _forms.Add(f);
         }
-        _watch.Tick += (_, _) => WatchInput();
+        _watch.Tick += (_, _) => HideIdleCursor();
     }
 
     public static DigitalRain Start(Func<RainStatus> status)
@@ -36,19 +38,31 @@ internal sealed class DigitalRain
         var rain = new DigitalRain(status);
         foreach (var f in rain._forms) f.Show();
         rain._forms.FirstOrDefault(f => f.IsPrimary)?.Activate(); // klawisze trafiają do wygaszacza
-        Cursor.Hide();
+        rain.HideCursor();
         rain._watch.Start();
         return rain;
     }
 
-    /// <summary>Aktywność w dowolnym miejscu systemu (także poza oknami wygaszacza) zamyka go.</summary>
-    private void WatchInput()
+    // Kursor: ukryty, pokazuje się po ruchu myszy (by kliknąć ✕) i znika po chwili bez ruchu.
+    private void ShowCursor()
     {
-        // krótka chwila na „uspokojenie” – kliknięcie, którym uruchomiono wygaszacz, go nie zamyka
-        if ((DateTime.Now - _shownAt).TotalMilliseconds < 700) return;
-        uint tick = Automation.LastInputTick();
-        _baseline ??= tick;
-        if (tick != _baseline) Close();
+        _movedAt = DateTime.Now;
+        if (!_cursorHidden) return;
+        Cursor.Show();
+        _cursorHidden = false;
+    }
+
+    private void HideCursor()
+    {
+        if (_cursorHidden) return;
+        Cursor.Hide();
+        _cursorHidden = true;
+    }
+
+    private void HideIdleCursor()
+    {
+        if (!_cursorHidden && (DateTime.Now - _movedAt).TotalSeconds >= 3 && !_forms.Any(f => f.CloseHovered))
+            HideCursor();
     }
 
     public void Close()
@@ -57,7 +71,7 @@ internal sealed class DigitalRain
         _closed = true;
         _watch.Stop();
         _watch.Dispose();
-        Cursor.Show();
+        if (_cursorHidden) Cursor.Show();
         foreach (var f in _forms) f.Close();
         Closed?.Invoke(this, EventArgs.Empty);
     }
@@ -87,10 +101,19 @@ internal sealed class DigitalRainForm : Form
     private float[] _y = [], _speed = [];
     private int[] _lastRow = [], _depth = [];
     private Point _mouseAt = Point.Empty;
-    private Font? _fTime, _fHead, _fHint;
+    private Font? _fTime, _fHead, _fHint, _fIcon;
+    /// <summary>Przycisk ✕ w prawym górnym rogu ramki (wyliczany przy rysowaniu).</summary>
+    private Rectangle _closeRect;
+    private bool _closeHover;
+    /// <summary>Szerokość miejsca na czas – tylko rośnie, więc ramka nie zmienia rozmiaru w trakcie odliczania.</summary>
+    private int _timeW;
     private readonly SolidBrush _fade = new(Color.FromArgb(13, 0, 0, 0));
 
-    public event EventHandler? UserInput;
+    /// <summary>Kliknięto ✕ lub naciśnięto Esc.</summary>
+    public event EventHandler? CloseRequested;
+    /// <summary>Mysz się poruszyła (pokaż kursor).</summary>
+    public event EventHandler? MouseActivity;
+    public bool CloseHovered => _closeHover;
     public bool IsPrimary { get; }
 
     public DigitalRainForm(Screen screen, Func<RainStatus> status)
@@ -294,17 +317,26 @@ internal sealed class DigitalRainForm : Form
             _fTime = new Font(Theme.LightFamily, 84 * k, GraphicsUnit.Pixel);
             _fHead = new Font(Theme.SemiboldFamily, 18 * k, GraphicsUnit.Pixel);
             _fHint = new Font(Theme.TextFamily, 13 * k, GraphicsUnit.Pixel);
+            using var icon = Theme.Icon(9);
+            _fIcon = new Font(icon.FontFamily, 12 * k, GraphicsUnit.Pixel);
         }
         Font fTime = _fTime, fHead = _fHead!, fHint = _fHint!;
 
         const TextFormatFlags flags = TextFormatFlags.NoPadding | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix;
         string hint = L.Current.SaverHint;
         var szTime = TextRenderer.MeasureText(g, s.Time, fTime, Size.Empty, flags);
+        // Stała szerokość: mierz wzorzec (cyfry → „0”, co najmniej „00:00:00”), a nie bieżący tekst
+        string shape = new(s.Time.Select(c => char.IsDigit(c) ? '0' : c).ToArray());
+        foreach (var t in new[] { shape, "00:00:00" })
+            _timeW = Math.Max(_timeW, TextRenderer.MeasureText(g, t, fTime, Size.Empty, flags).Width);
         var szHead = TextRenderer.MeasureText(g, s.Header, fHead, Size.Empty, flags);
         var szHint = TextRenderer.MeasureText(g, hint, fHint, Size.Empty, flags);
 
         int pad = (int)(28 * k), gap = (int)(10 * k);
-        int w = Math.Max(szTime.Width, Math.Max(szHead.Width, szHint.Width)) + pad * 2;
+        int cs = (int)(30 * k), cm = (int)(8 * k); // przycisk ✕ i jego margines
+        // nagłówek w górnym wierszu obok ✕ – po obu stronach zostaw na niego miejsce
+        int w = Math.Max(Math.Max(_timeW = Math.Max(_timeW, szTime.Width), szHint.Width) + pad * 2,
+                         szHead.Width + (cs + cm + gap) * 2);
         int h = szHead.Height + szTime.Height + szHint.Height + gap * 2 + pad * 2;
         var box = new Rectangle((ClientSize.Width - w) / 2, (ClientSize.Height - h) / 2, w, h);
 
@@ -323,15 +355,53 @@ internal sealed class DigitalRainForm : Form
         TextRenderer.DrawText(g, s.Time, fTime, new Point(box.Left + (w - szTime.Width) / 2, y), accent, flags);
         y += szTime.Height + gap;
         TextRenderer.DrawText(g, hint, fHint, new Point(box.Left + (w - szHint.Width) / 2, y), Color.FromArgb(120, 170, 130), flags);
+
+        // ── Przycisk ✕ ──
+        _closeRect = new Rectangle(box.Right - cs - cm, box.Top + cm, cs, cs);
+        if (_closeHover)
+        {
+            using var path = Theme.RoundRect(_closeRect, 8 * k);
+            using var b = new SolidBrush(Color.FromArgb(70, accent));
+            g.FillPath(b, path);
+        }
+        TextRenderer.DrawText(g, Theme.GlyphClose, _fIcon!, _closeRect, _closeHover ? accent : Color.FromArgb(150, 190, 155),
+            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
     }
 
-    // ── Wejście: zamknij przy klawiszu / kliknięciu / ruchu myszy ──
-    protected override void OnKeyDown(KeyEventArgs e) { e.Handled = true; UserInput?.Invoke(this, EventArgs.Empty); }
-    protected override void OnMouseDown(MouseEventArgs e) => UserInput?.Invoke(this, EventArgs.Empty);
+    // ── Wejście: zamyka tylko ✕ lub Esc; ruch myszy pokazuje kursor ──
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        e.Handled = true;
+        if (e.KeyCode == Keys.Escape) CloseRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        if (e.Button == MouseButtons.Left && _closeRect.Contains(e.Location)) CloseRequested?.Invoke(this, EventArgs.Empty);
+    }
+
     protected override void OnMouseMove(MouseEventArgs e)
     {
+        bool hover = _closeRect.Contains(e.Location);
+        if (hover != _closeHover)
+        {
+            _closeHover = hover;
+            Cursor = hover ? Cursors.Hand : Cursors.Default;
+            Invalidate();
+        }
+        // pierwszy MouseMove przychodzi przy pokazaniu okna – drobne drgnięcia ignoruj
         if (_mouseAt == Point.Empty) { _mouseAt = e.Location; return; }
-        if (Math.Abs(e.X - _mouseAt.X) + Math.Abs(e.Y - _mouseAt.Y) > 6) UserInput?.Invoke(this, EventArgs.Empty);
+        if (Math.Abs(e.X - _mouseAt.X) + Math.Abs(e.Y - _mouseAt.Y) > 3)
+        {
+            _mouseAt = e.Location;
+            MouseActivity?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    protected override void OnMouseLeave(EventArgs e)
+    {
+        _closeHover = false;
+        base.OnMouseLeave(e);
     }
 
     protected override void OnFormClosed(FormClosedEventArgs e)
@@ -342,7 +412,7 @@ internal sealed class DigitalRainForm : Form
         _canvas?.Dispose();
         foreach (var b in _headGlyphs.Concat(_trailGlyphs.SelectMany(t => t))) b.Dispose();
         _fade.Dispose();
-        _fTime?.Dispose(); _fHead?.Dispose(); _fHint?.Dispose();
+        _fTime?.Dispose(); _fHead?.Dispose(); _fHint?.Dispose(); _fIcon?.Dispose();
         base.OnFormClosed(e);
     }
 }

@@ -14,7 +14,7 @@ A small Windows Forms app for scheduling a **forced** shutdown, restart or sign-
   - *After a delay*: hours and minutes (up to 99 h 59 min).
 - **Quick picks:** 15 min, 30 min, 1 h, 2 h.
 - **Countdown window:** a small always-on-top window in the bottom-right corner. It shows the remaining time and a progress bar, and turns red in the last minute. You can drag it. Alt+F4 does not close it; you can only cancel with *Cancel* and a confirmation.
-- **Digital rain screen saver:** while the countdown runs, a full-screen falling-characters effect with the remaining time in the middle. Start it with the screen button in the countdown window, or turn on *Digital rain screen saver* in the main window to start it after N minutes of inactivity. Moving the mouse or pressing a key returns to the desktop; the countdown keeps running.
+- **Digital rain screen saver:** while the countdown runs, a full-screen falling-characters effect with the remaining time in the middle. Start it with the screen button in the countdown window, or turn on *Digital rain screen saver* in the main window to start it after N minutes of inactivity. Click ✕ in the time box or press Esc to return to the desktop (moving the mouse only shows the pointer); the countdown keeps running. With N = 0 it starts as soon as the countdown begins.
 - **10 languages:** English, Polski, Deutsch, Français, Español, Italiano, Português, Русский, 中文, 日本語.
 - Dark theme, rounded corners (Windows 11) and high-DPI support.
 

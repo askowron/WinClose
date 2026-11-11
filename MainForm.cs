@@ -198,7 +198,7 @@ internal sealed class MainForm : Form
         };
         _saverMinutes = new SpinnerBox
         {
-            Minimum = 1, Maximum = 99, Value = Settings.RainSaverMinutes, Wrap = false,
+            Minimum = 0, Maximum = 99, Value = Settings.RainSaverMinutes, Wrap = false,
             Font = Theme.Semibold(12), Location = new Point(288, 506), Size = new Size(40, 32),
         };
         _lblSaverUnit = new Label
@@ -354,6 +354,7 @@ internal sealed class MainForm : Form
         var tip = _tip ??= new ToolTip();
         tip.SetToolTip(_lblSaver, $"{T.Saver} – {T.SaverSub}");
         tip.SetToolTip(_lblSaverSub, $"{T.Saver} – {T.SaverSub}");
+        tip.SetToolTip(_saverMinutes, T.SaverMinutesTip);
         for (int i = 0; i < _chips.Count; i++)
         {
             int m = Presets[i];

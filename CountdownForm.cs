@@ -18,7 +18,8 @@ internal sealed class CountdownForm : Form
     private readonly ModernButton _btnNo;
     private readonly ModernButton _btnSaver;
     private readonly string _header;
-    private readonly int _saverIdleMinutes = Settings.RainSaver ? Settings.RainSaverMinutes : 0;
+    /// <summary>Minuty bezczynności do startu wygaszacza: -1 = wyłączony, 0 = od razu po rozpoczęciu odliczania.</summary>
+    private readonly int _saverIdleMinutes = Settings.RainSaver ? Settings.RainSaverMinutes : -1;
     private DigitalRain? _rain;
     private readonly System.Windows.Forms.Timer _timer;
     private readonly System.Windows.Forms.Timer _fade;
@@ -169,6 +170,7 @@ internal sealed class CountdownForm : Form
         Microsoft.Win32.SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
         _timer.Start();
         _fade.Start();
+        if (_saverIdleMinutes == 0 && !Preview) BeginInvoke(() => ShowSaver());
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -239,8 +241,8 @@ internal sealed class CountdownForm : Form
             return;
         }
 
-        // Wygaszacz po zadanym czasie bezczynności
-        if (_saverIdleMinutes > 0 && _rain is null && !Preview && Automation.IdleTime().TotalMinutes >= _saverIdleMinutes)
+        // Wygaszacz po zadanym czasie bezczynności (przy „0” – ponownie po minucie od zamknięcia go ruchem myszy / klawiszem)
+        if (_saverIdleMinutes >= 0 && _rain is null && !Preview && Automation.IdleTime().TotalMinutes >= Math.Max(1, _saverIdleMinutes))
             ShowSaver();
 
         // Utrzymuj na wierzchu (inne okna TopMost mogą je przykryć) – ale nie nad wygaszaczem

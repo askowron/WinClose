@@ -38,18 +38,19 @@ action, its time and the remaining time in the middle. It works like a screen sa
 <ul>
 <li><b>Start it now</b> &mdash; click the screen button (top-right corner of the countdown window).</li>
 <li><b>Start it automatically</b> &mdash; turn on <i>Digital rain screen saver</i> in the
-<a href="main-window.htm">settings window</a> and set after how many minutes of inactivity (1&ndash;99) it appears.
+<a href="main-window.htm">settings window</a> and set after how many minutes of inactivity (0&ndash;99) it appears. With <b>0</b> it appears as soon as the countdown begins.
 The setting is remembered.</li>
-<li><b>Return</b> &mdash; move the mouse, click or press any key. The screen saver closes; the countdown keeps
-running. With automatic start it appears again after the next period of inactivity.</li>
+<li><b>Return</b> &mdash; click the <b>&#x2715;</b> button in the top-right corner of the time box, or press
+<b>Esc</b>. Moving the mouse or pressing other keys does not close the screen saver; the mouse pointer appears
+while you move the mouse. The countdown keeps running. With automatic start it appears again after the next period of inactivity (with <b>0</b>: after one minute).</li>
 </ul>
 
 <div class="shot"><img src="images/screensaver.png" alt="Digital rain screen saver" width="640" height="400">
 <div class="caption">Screen saver during a shutdown countdown</div></div>
 
 <div class="note"><b>Note:</b> the screen saver does not cancel anything. The action still happens at zero even if
-the screen saver is showing. During an <a href="automation.htm">idle sign-out</a> countdown, the input that closes
-the screen saver also cancels the sign-out.</div>
+the screen saver is showing. During an <a href="automation.htm">idle sign-out</a> countdown, any mouse or keyboard
+input still cancels the sign-out and closes the screen saver.</div>
 
 <h2>Cancelling</h2>
 <p>To cancel, click <b>Cancel</b>. To avoid accidental clicks, WinClose asks for confirmation:</p>

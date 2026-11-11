@@ -12,7 +12,7 @@ Eine kleine Windows-Forms-App, die Windows zu einer festgelegten Uhrzeit oder na
   - *Nach Dauer*: Stunden und Minuten (bis 99 Std. 59 Min.).
 - **Schnellauswahl:** 15 Min., 30 Min., 1 Std., 2 Std.
 - **Countdown-Fenster:** ein kleines, immer sichtbares Fenster unten rechts. Es zeigt die Restzeit und einen Fortschrittsbalken und wird in der letzten Minute rot. Es lässt sich verschieben. Alt+F4 schließt es nicht; abbrechen kann man nur mit *Abbrechen* und einer Bestätigung.
-- **Bildschirmschoner „Code-Regen“:** während des Countdowns ein Vollbild-Effekt aus fallenden Zeichen mit der Restzeit in der Mitte. Start über die Bildschirm-Schaltfläche im Countdown-Fenster oder automatisch nach N Minuten Inaktivität, wenn die Option im Hauptfenster eingeschaltet ist. Mausbewegung oder Tastendruck kehrt zum Desktop zurück; der Countdown läuft weiter.
+- **Bildschirmschoner „Code-Regen“:** während des Countdowns ein Vollbild-Effekt aus fallenden Zeichen mit der Restzeit in der Mitte. Start über die Bildschirm-Schaltfläche im Countdown-Fenster oder automatisch nach N Minuten Inaktivität, wenn die Option im Hauptfenster eingeschaltet ist. ✕ im Zeitfeld oder Esc kehrt zum Desktop zurück (Mausbewegung zeigt nur den Zeiger); der Countdown läuft weiter. Mit N = 0 startet er sofort mit dem Countdown.
 - **10 Sprachen:** English, Polski, Deutsch, Français, Español, Italiano, Português, Русский, 中文, 日本語.
 - Dunkles Design, abgerundete Ecken (Windows 11) und Unterstützung für hohe DPI.
 

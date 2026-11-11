@@ -12,7 +12,7 @@ Una pequeña aplicación de Windows Forms para programar el apagado, el reinicio
   - *Tras un tiempo*: horas y minutos (hasta 99 h 59 min).
 - **Selección rápida:** 15 min, 30 min, 1 h, 2 h.
 - **Ventana de cuenta atrás:** una pequeña ventana siempre visible en la esquina inferior derecha. Muestra el tiempo restante y una barra de progreso, y se vuelve roja en el último minuto. Se puede arrastrar. Alt+F4 no la cierra; solo se puede cancelar con *Cancelar* y una confirmación.
-- **Salvapantallas «lluvia digital»:** durante la cuenta atrás, un efecto a pantalla completa de caracteres que caen, con el tiempo restante en el centro. Se inicia con el botón de pantalla de la ventana de cuenta atrás o automáticamente tras N minutos de inactividad si la opción está activada en la ventana principal. Mover el ratón o pulsar una tecla vuelve al escritorio; la cuenta atrás continúa.
+- **Salvapantallas «lluvia digital»:** durante la cuenta atrás, un efecto a pantalla completa de caracteres que caen, con el tiempo restante en el centro. Se inicia con el botón de pantalla de la ventana de cuenta atrás o automáticamente tras N minutos de inactividad si la opción está activada en la ventana principal. El botón ✕ del recuadro o la tecla Esc vuelve al escritorio (mover el ratón solo muestra el puntero); la cuenta atrás continúa. Con N = 0 se inicia en cuanto empieza la cuenta atrás.
 - **10 idiomas:** English, Polski, Deutsch, Français, Español, Italiano, Português, Русский, 中文, 日本語.
 - Tema oscuro, esquinas redondeadas (Windows 11) y compatibilidad con pantallas de alta resolución (DPI).
 

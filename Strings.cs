@@ -69,6 +69,7 @@ internal sealed class Lang
     // ── Wygaszacz ──
     public required string Saver { get; init; }      // nazwa opcji
     public required string SaverSub { get; init; }   // opis pod nazwą
+    public required string SaverMinutesTip { get; init; } // podpowiedź pola minut (0 = od razu)
     public required string SaverHint { get; init; }  // na ekranie wygaszacza
 
     // ── Uśpienie ──
@@ -179,8 +180,8 @@ internal static class Languages
         TrayOpen = "Open WinClose", TrayAutomation = "Automation…",
         TrayExit = "Exit", IdleStatus = "No activity – signing out",
         Sec = "s",
-        Saver = "Digital rain screen saver", SaverSub = "When idle during the countdown",
-        SaverHint = "Move the mouse or press a key to return",
+        Saver = "Digital rain screen saver", SaverSub = "When idle during the countdown", SaverMinutesTip = "Minutes of inactivity (0 = right when the countdown starts)",
+        SaverHint = "Click ✕ or press Esc to return",
         SleepNote = "Open apps stay open while the computer sleeps.", SleepStatus = "Apps will stay open",
     };
 
@@ -214,8 +215,8 @@ internal static class Languages
         TrayOpen = "Otwórz WinClose", TrayAutomation = "Automatyzacja…",
         TrayExit = "Zakończ", IdleStatus = "Brak aktywności – wylogowanie",
         Sec = "s",
-        Saver = "Wygaszacz „cyfrowy deszcz”", SaverSub = "Przy bezczynności podczas odliczania",
-        SaverHint = "Porusz myszą lub naciśnij klawisz, aby wrócić",
+        Saver = "Wygaszacz „cyfrowy deszcz”", SaverSub = "Przy bezczynności podczas odliczania", SaverMinutesTip = "Minuty bezczynności (0 = od razu po rozpoczęciu odliczania)",
+        SaverHint = "Kliknij ✕ lub naciśnij Esc, aby wrócić",
         SleepNote = "Otwarte aplikacje pozostaną otwarte.", SleepStatus = "Aplikacje pozostaną otwarte",
     };
 
@@ -249,8 +250,8 @@ internal static class Languages
         TrayOpen = "WinClose öffnen", TrayAutomation = "Automatisierung…",
         TrayExit = "Beenden", IdleStatus = "Keine Aktivität – Abmeldung",
         Sec = "s",
-        Saver = "Bildschirmschoner „Code-Regen“", SaverSub = "Bei Inaktivität im Countdown",
-        SaverHint = "Maus bewegen oder Taste drücken, um zurückzukehren",
+        Saver = "Bildschirmschoner „Code-Regen“", SaverSub = "Bei Inaktivität im Countdown", SaverMinutesTip = "Minuten Inaktivität (0 = sofort beim Start des Countdowns)",
+        SaverHint = "✕ klicken oder Esc drücken, um zurückzukehren",
         SleepNote = "Offene Apps bleiben im Energiesparmodus geöffnet.", SleepStatus = "Apps bleiben geöffnet",
     };
 
@@ -284,8 +285,8 @@ internal static class Languages
         TrayOpen = "Ouvrir WinClose", TrayAutomation = "Automatisation…",
         TrayExit = "Quitter", IdleStatus = "Aucune activité – déconnexion",
         Sec = "s",
-        Saver = "Écran de veille « pluie de code »", SaverSub = "Si inactif pendant le décompte",
-        SaverHint = "Bougez la souris ou appuyez sur une touche pour revenir",
+        Saver = "Écran de veille « pluie de code »", SaverSub = "Si inactif pendant le décompte", SaverMinutesTip = "Minutes d'inactivité (0 = dès le début du décompte)",
+        SaverHint = "Cliquez sur ✕ ou appuyez sur Échap pour revenir",
         SleepNote = "Les applis ouvertes resteront ouvertes.", SleepStatus = "Les applications resteront ouvertes",
     };
 
@@ -319,8 +320,8 @@ internal static class Languages
         TrayOpen = "Abrir WinClose", TrayAutomation = "Automatización…",
         TrayExit = "Salir", IdleStatus = "Sin actividad: cerrando sesión",
         Sec = "s",
-        Saver = "Salvapantallas «lluvia digital»", SaverSub = "Por inactividad en la cuenta atrás",
-        SaverHint = "Mueve el ratón o pulsa una tecla para volver",
+        Saver = "Salvapantallas «lluvia digital»", SaverSub = "Por inactividad en la cuenta atrás", SaverMinutesTip = "Minutos de inactividad (0 = al iniciar la cuenta atrás)",
+        SaverHint = "Haz clic en ✕ o pulsa Esc para volver",
         SleepNote = "Las apps abiertas seguirán abiertas.", SleepStatus = "Las aplicaciones seguirán abiertas",
     };
 
@@ -354,8 +355,8 @@ internal static class Languages
         TrayOpen = "Apri WinClose", TrayAutomation = "Automazione…",
         TrayExit = "Esci", IdleStatus = "Nessuna attività – disconnessione",
         Sec = "s",
-        Saver = "Salvaschermo «pioggia digitale»", SaverSub = "Se inattivo durante il conto",
-        SaverHint = "Muovi il mouse o premi un tasto per tornare",
+        Saver = "Salvaschermo «pioggia digitale»", SaverSub = "Se inattivo durante il conto", SaverMinutesTip = "Minuti di inattività (0 = subito all'avvio del conto)",
+        SaverHint = "Fai clic su ✕ o premi Esc per tornare",
         SleepNote = "Le app aperte resteranno aperte.", SleepStatus = "Le app resteranno aperte",
     };
 
@@ -389,8 +390,8 @@ internal static class Languages
         TrayOpen = "Abrir o WinClose", TrayAutomation = "Automação…",
         TrayExit = "Sair", IdleStatus = "Sem atividade – saindo",
         Sec = "s",
-        Saver = "Proteção de tela “chuva digital”", SaverSub = "Por inatividade na contagem",
-        SaverHint = "Mova o mouse ou pressione uma tecla para voltar",
+        Saver = "Proteção de tela “chuva digital”", SaverSub = "Por inatividade na contagem", SaverMinutesTip = "Minutos de inatividade (0 = assim que a contagem começar)",
+        SaverHint = "Clique em ✕ ou pressione Esc para voltar",
         SleepNote = "Os apps abertos continuarão abertos.", SleepStatus = "Os aplicativos continuarão abertos",
     };
 
@@ -424,8 +425,8 @@ internal static class Languages
         TrayOpen = "Открыть WinClose", TrayAutomation = "Автоматизация…",
         TrayExit = "Выход", IdleStatus = "Нет активности — выход из системы",
         Sec = "с",
-        Saver = "Заставка «цифровой дождь»", SaverSub = "При бездействии во время отсчёта",
-        SaverHint = "Подвигайте мышью или нажмите клавишу, чтобы вернуться",
+        Saver = "Заставка «цифровой дождь»", SaverSub = "При бездействии во время отсчёта", SaverMinutesTip = "Минуты бездействия (0 = сразу при начале отсчёта)",
+        SaverHint = "Нажмите ✕ или Esc, чтобы вернуться",
         SleepNote = "Открытые приложения останутся открытыми.", SleepStatus = "Приложения останутся открытыми",
     };
 
@@ -459,8 +460,8 @@ internal static class Languages
         TrayOpen = "打开 WinClose", TrayAutomation = "自动化…",
         TrayExit = "退出", IdleStatus = "无活动 – 即将注销",
         Sec = "秒",
-        Saver = "“数字雨”屏幕保护", SaverSub = "倒计时期间无操作时启动",
-        SaverHint = "移动鼠标或按任意键返回",
+        Saver = "“数字雨”屏幕保护", SaverSub = "倒计时期间无操作时启动", SaverMinutesTip = "无操作分钟数（0 = 倒计时开始时立即启动）",
+        SaverHint = "点击 ✕ 或按 Esc 返回",
         SleepNote = "睡眠期间已打开的应用将保持打开。", SleepStatus = "应用将保持打开",
     };
 
@@ -494,8 +495,8 @@ internal static class Languages
         TrayOpen = "WinClose を開く", TrayAutomation = "自動化…",
         TrayExit = "終了", IdleStatus = "操作なし – サインアウトします",
         Sec = "秒",
-        Saver = "デジタルレイン画面", SaverSub = "カウントダウン中に操作がないと起動",
-        SaverHint = "マウスを動かすかキーを押すと戻ります",
+        Saver = "デジタルレイン画面", SaverSub = "カウントダウン中に操作がないと起動", SaverMinutesTip = "操作がない時間（分）。0 = カウントダウン開始時にすぐ起動",
+        SaverHint = "✕ をクリックするか Esc キーで戻ります",
         SleepNote = "スリープ中も開いているアプリはそのまま残ります。", SleepStatus = "アプリは開いたままです",
     };
 
