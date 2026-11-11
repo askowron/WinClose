@@ -149,10 +149,14 @@ internal sealed class AutomationForm : Form
         var row = new RoundedPanel { Size = new Size(RowW, RowH), FillColor = Theme.Surface, Tag = r };
 
         var toggle = new ToggleSwitch { Location = new Point(12, 14), Checked = r.Enabled };
-        var action = new SegmentedControl(T.Actions)
+        // 4 akcje w 164 px – ikony zamiast tekstu (nazwa w podpowiedzi)
+        var actions = Enum.GetValues<PowerAction>();
+        var action = new SegmentedControl(actions.Select(a => a.Glyph()).ToArray())
         {
-            Location = new Point(60, 8), Size = new Size(164, 34), Font = Theme.Semibold(8.5f), SelectedIndex = (int)r.Action,
+            Location = new Point(60, 8), Size = new Size(164, 34), Font = Theme.Icon(11), SelectedIndex = (int)r.Action,
         };
+        var actionTip = new ToolTip();
+        actionTip.SetToolTip(action, T.Action(r.Action));
         var hour = new SpinnerBox { Maximum = 23, Value = r.Hour, Font = Theme.Semibold(13), Location = new Point(232, 8), Size = new Size(42, 34) };
         var colon = new Label
         {
@@ -202,7 +206,11 @@ internal sealed class AutomationForm : Form
         row.Controls.AddRange([warnIcon, warn, warnUnit]);
 
         toggle.CheckedChanged += (_, _) => { r.Enabled = toggle.Checked; UpdateState(); };
-        action.SelectedIndexChanged += (_, _) => r.Action = (PowerAction)action.SelectedIndex;
+        action.SelectedIndexChanged += (_, _) =>
+        {
+            r.Action = (PowerAction)action.SelectedIndex;
+            actionTip.SetToolTip(action, T.Action(r.Action));
+        };
         hour.ValueChanged += (_, _) => r.Hour = hour.Value;
         minute.ValueChanged += (_, _) => r.Minute = minute.Value;
         warn.ValueChanged += (_, _) => r.WarningMinutes = warn.Value;

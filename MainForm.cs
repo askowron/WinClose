@@ -21,6 +21,7 @@ internal sealed class MainForm : Form
     private readonly List<ModernButton> _chips = [];
     private readonly Label _lblWhen;
     private readonly Label _lblIn;
+    private readonly Label _warnIcon;
     private readonly Label _warnText;
     private readonly ModernButton _btnStart;
     private readonly ModernButton _btnAutomation;
@@ -47,7 +48,7 @@ internal sealed class MainForm : Form
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(380, 652);
+        ClientSize = new Size(380, 670);
         BackColor = Theme.Bg;
         ForeColor = Theme.Text;
         Font = Theme.TextFont(9.5f);
@@ -166,7 +167,7 @@ internal sealed class MainForm : Form
         card.Controls.AddRange([clockIcon, _lblWhen, _lblIn]);
 
         // ── Ostrzeżenie ──
-        var warnIcon = new Label
+        _warnIcon = new Label
         {
             Text = Theme.GlyphWarning,
             Font = Theme.Icon(10),
@@ -231,9 +232,20 @@ internal sealed class MainForm : Form
         _btnAutomation.Click += (_, _) => ShowAutomation();
         AcceptButton = _btnStart;
 
+        // ── Wersja ──
+        var lblVersion = new Label
+        {
+            Text = $"WinClose {AppVersion}",
+            Font = Theme.TextFont(8),
+            ForeColor = Theme.Blend(Theme.SubText, Theme.Bg, 0.35f),
+            TextAlign = ContentAlignment.MiddleCenter,
+            Location = new Point(24, 644),
+            Size = new Size(332, 18),
+        };
+
         Controls.AddRange([_btnLang, _badge, _title, _subtitle, _action, _mode, _hours, colon, _minutes,
-                           _lblHoursUnit, _lblMinutesUnit, card, warnIcon, _warnText,
-                           _saverToggle, _lblSaver, _lblSaverSub, _saverMinutes, _lblSaverUnit, _btnStart, _btnAutomation]);
+                           _lblHoursUnit, _lblMinutesUnit, card, _warnIcon, _warnText,
+                           _saverToggle, _lblSaver, _lblSaverSub, _saverMinutes, _lblSaverUnit, _btnStart, _btnAutomation, lblVersion]);
         Controls.AddRange(_chips.ToArray<Control>());
 
         // ── Logika ──
@@ -336,7 +348,6 @@ internal sealed class MainForm : Form
         _subtitle.Text = T.Subtitle;
         _action.SetItems(T.Actions);
         _mode.SetItems(T.Modes);
-        _warnText.Text = T.Warning;
         _lblSaver.Text = T.Saver;
         _lblSaverSub.Text = T.SaverSub;
         _lblSaverUnit.Text = T.Min;
@@ -371,6 +382,10 @@ internal sealed class MainForm : Form
         _btnAutomation.Invalidate();
     }
 
+    /// <summary>Wersja z assembly (1.0.N – numer poprawki nadaje GitHub Actions).</summary>
+    private static string AppVersion =>
+        typeof(MainForm).Assembly.GetName().Version is Version v ? $"{v.Major}.{v.Minor}.{v.Build}" : "?";
+
     // ── Logika ──────────────────────────────────────────────
 
     private void ApplyAction()
@@ -382,6 +397,11 @@ internal sealed class MainForm : Form
         _btnStart.Text = T.ScheduleText(a);
         _btnStart.Glyph = a.Glyph();
         _btnStart.Invalidate();
+        // Uśpienie nie zamyka aplikacji – zamiast ostrzeżenia informacja
+        bool sleep = a == PowerAction.Sleep;
+        _warnIcon.Text = sleep ? Theme.GlyphInfo : Theme.GlyphWarning;
+        _warnIcon.ForeColor = sleep ? Theme.Accent : Theme.Warning;
+        _warnText.Text = sleep ? T.SleepNote : T.Warning;
     }
 
     private void ApplyUnits()

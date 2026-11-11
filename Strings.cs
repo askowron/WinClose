@@ -4,7 +4,7 @@ namespace WinClose;
 
 /// <summary>
 /// Zestaw tekstów interfejsu dla jednego języka.
-/// Tablice indeksowane wartością <see cref="PowerAction"/>: [Shutdown, Restart, Logoff].
+/// Tablice indeksowane wartością <see cref="PowerAction"/>: [Shutdown, Restart, Logoff, Sleep].
 /// </summary>
 internal sealed class Lang
 {
@@ -70,6 +70,10 @@ internal sealed class Lang
     public required string Saver { get; init; }      // nazwa opcji
     public required string SaverSub { get; init; }   // opis pod nazwą
     public required string SaverHint { get; init; }  // na ekranie wygaszacza
+
+    // ── Uśpienie ──
+    public required string SleepNote { get; init; }   // zamiast ostrzeżenia w oknie głównym
+    public required string SleepStatus { get; init; } // stan w oknie odliczania
 
     public CultureInfo Culture => CultureInfo.GetCultureInfo(Code);
 
@@ -149,12 +153,12 @@ internal static class Languages
     {
         Code = "en-US", Name = "English",
         Subtitle = "Forced system action at a set time",
-        Actions = ["Shut down", "Restart", "Sign out"],
-        Titles = ["System shutdown", "Restart", "Sign out"],
-        Schedule = ["Schedule shutdown", "Schedule restart", "Schedule sign-out"],
-        Countdown = ["Shutdown", "Restart", "Sign-out"],
-        Confirm = ["Cancel shutdown?", "Cancel restart?", "Cancel sign-out?"],
-        Comment = ["WinClose: scheduled shutdown", "WinClose: scheduled restart", "WinClose: scheduled sign-out"],
+        Actions = ["Shut down", "Restart", "Sign out", "Sleep"],
+        Titles = ["System shutdown", "Restart", "Sign out", "Sleep"],
+        Schedule = ["Schedule shutdown", "Schedule restart", "Schedule sign-out", "Schedule sleep"],
+        Countdown = ["Shutdown", "Restart", "Sign-out", "Sleep"],
+        Confirm = ["Cancel shutdown?", "Cancel restart?", "Cancel sign-out?", "Cancel sleep?"],
+        Comment = ["WinClose: scheduled shutdown", "WinClose: scheduled restart", "WinClose: scheduled sign-out", "WinClose: scheduled sleep"],
         Modes = ["At a time", "After a delay"],
         UnitHour = "hour", UnitMinute = "minute", UnitHours = "hours", UnitMinutes = "minutes",
         D = "d", H = "h", Min = "min",
@@ -177,18 +181,19 @@ internal static class Languages
         Sec = "s",
         Saver = "Digital rain screen saver", SaverSub = "When idle during the countdown",
         SaverHint = "Move the mouse or press a key to return",
+        SleepNote = "Open apps stay open while the computer sleeps.", SleepStatus = "Apps will stay open",
     };
 
     public static readonly Lang Polish = new()
     {
         Code = "pl-PL", Name = "Polski",
         Subtitle = "Wymuszona akcja systemu o zadanym czasie",
-        Actions = ["Wyłącz", "Restart", "Wyloguj"],
-        Titles = ["Wyłączenie systemu", "Ponowne uruchomienie", "Wylogowanie"],
-        Schedule = ["Zaplanuj wyłączenie", "Zaplanuj ponowne uruchomienie", "Zaplanuj wylogowanie"],
-        Countdown = ["Wyłączenie", "Restart", "Wylogowanie"],
-        Confirm = ["Anulować wyłączenie?", "Anulować restart?", "Anulować wylogowanie?"],
-        Comment = ["WinClose: zaplanowane wyłączenie systemu", "WinClose: zaplanowane ponowne uruchomienie systemu", "WinClose: zaplanowane wylogowanie"],
+        Actions = ["Wyłącz", "Restart", "Wyloguj", "Uśpij"],
+        Titles = ["Wyłączenie systemu", "Ponowne uruchomienie", "Wylogowanie", "Uśpienie"],
+        Schedule = ["Zaplanuj wyłączenie", "Zaplanuj ponowne uruchomienie", "Zaplanuj wylogowanie", "Zaplanuj uśpienie"],
+        Countdown = ["Wyłączenie", "Restart", "Wylogowanie", "Uśpienie"],
+        Confirm = ["Anulować wyłączenie?", "Anulować restart?", "Anulować wylogowanie?", "Anulować uśpienie?"],
+        Comment = ["WinClose: zaplanowane wyłączenie systemu", "WinClose: zaplanowane ponowne uruchomienie systemu", "WinClose: zaplanowane wylogowanie", "WinClose: zaplanowane uśpienie"],
         Modes = ["O godzinie", "Za określony czas"],
         UnitHour = "godzina", UnitMinute = "minuta", UnitHours = "godzin", UnitMinutes = "minut",
         D = "d", H = "godz.", Min = "min",
@@ -211,18 +216,19 @@ internal static class Languages
         Sec = "s",
         Saver = "Wygaszacz „cyfrowy deszcz”", SaverSub = "Przy bezczynności podczas odliczania",
         SaverHint = "Porusz myszą lub naciśnij klawisz, aby wrócić",
+        SleepNote = "Otwarte aplikacje pozostaną otwarte.", SleepStatus = "Aplikacje pozostaną otwarte",
     };
 
     public static readonly Lang German = new()
     {
         Code = "de-DE", Name = "Deutsch",
         Subtitle = "Erzwungene Aktion zur festgelegten Zeit",
-        Actions = ["Ausschalten", "Neu starten", "Abmelden"],
-        Titles = ["Herunterfahren", "Neustart", "Abmelden"],
-        Schedule = ["Herunterfahren planen", "Neustart planen", "Abmeldung planen"],
-        Countdown = ["Herunterfahren", "Neustart", "Abmeldung"],
-        Confirm = ["Herunterfahren abbrechen?", "Neustart abbrechen?", "Abmeldung abbrechen?"],
-        Comment = ["WinClose: geplantes Herunterfahren", "WinClose: geplanter Neustart", "WinClose: geplante Abmeldung"],
+        Actions = ["Ausschalten", "Neu starten", "Abmelden", "Standby"],
+        Titles = ["Herunterfahren", "Neustart", "Abmelden", "Energie sparen"],
+        Schedule = ["Herunterfahren planen", "Neustart planen", "Abmeldung planen", "Energie sparen planen"],
+        Countdown = ["Herunterfahren", "Neustart", "Abmeldung", "Energie sparen"],
+        Confirm = ["Herunterfahren abbrechen?", "Neustart abbrechen?", "Abmeldung abbrechen?", "Energie sparen abbrechen?"],
+        Comment = ["WinClose: geplantes Herunterfahren", "WinClose: geplanter Neustart", "WinClose: geplante Abmeldung", "WinClose: geplantes Energiesparen"],
         Modes = ["Um Uhrzeit", "Nach Dauer"],
         UnitHour = "Stunde", UnitMinute = "Minute", UnitHours = "Stunden", UnitMinutes = "Minuten",
         D = "T", H = "Std.", Min = "Min.",
@@ -245,18 +251,19 @@ internal static class Languages
         Sec = "s",
         Saver = "Bildschirmschoner „Code-Regen“", SaverSub = "Bei Inaktivität im Countdown",
         SaverHint = "Maus bewegen oder Taste drücken, um zurückzukehren",
+        SleepNote = "Offene Apps bleiben im Energiesparmodus geöffnet.", SleepStatus = "Apps bleiben geöffnet",
     };
 
     public static readonly Lang French = new()
     {
         Code = "fr-FR", Name = "Français",
         Subtitle = "Action système forcée à l'heure choisie",
-        Actions = ["Arrêter", "Redémarrer", "Déconnecter"],
-        Titles = ["Arrêt du système", "Redémarrage", "Déconnexion"],
-        Schedule = ["Planifier l'arrêt", "Planifier le redémarrage", "Planifier la déconnexion"],
-        Countdown = ["Arrêt", "Redémarrage", "Déconnexion"],
-        Confirm = ["Annuler l'arrêt ?", "Annuler le redémarrage ?", "Annuler la déconnexion ?"],
-        Comment = ["WinClose : arrêt planifié", "WinClose : redémarrage planifié", "WinClose : déconnexion planifiée"],
+        Actions = ["Arrêter", "Redémarrer", "Déconnecter", "Veille"],
+        Titles = ["Arrêt du système", "Redémarrage", "Déconnexion", "Mise en veille"],
+        Schedule = ["Planifier l'arrêt", "Planifier le redémarrage", "Planifier la déconnexion", "Planifier la mise en veille"],
+        Countdown = ["Arrêt", "Redémarrage", "Déconnexion", "Mise en veille"],
+        Confirm = ["Annuler l'arrêt ?", "Annuler le redémarrage ?", "Annuler la déconnexion ?", "Annuler la mise en veille ?"],
+        Comment = ["WinClose : arrêt planifié", "WinClose : redémarrage planifié", "WinClose : déconnexion planifiée", "WinClose : mise en veille planifiée"],
         Modes = ["À une heure", "Après un délai"],
         UnitHour = "heure", UnitMinute = "minute", UnitHours = "heures", UnitMinutes = "minutes",
         D = "j", H = "h", Min = "min",
@@ -279,18 +286,19 @@ internal static class Languages
         Sec = "s",
         Saver = "Écran de veille « pluie de code »", SaverSub = "Si inactif pendant le décompte",
         SaverHint = "Bougez la souris ou appuyez sur une touche pour revenir",
+        SleepNote = "Les applis ouvertes resteront ouvertes.", SleepStatus = "Les applications resteront ouvertes",
     };
 
     public static readonly Lang Spanish = new()
     {
         Code = "es-ES", Name = "Español",
         Subtitle = "Acción forzada del sistema a la hora fijada",
-        Actions = ["Apagar", "Reiniciar", "Cerrar sesión"],
-        Titles = ["Apagado", "Reinicio", "Cierre de sesión"],
-        Schedule = ["Programar apagado", "Programar reinicio", "Programar cierre de sesión"],
-        Countdown = ["Apagado", "Reinicio", "Cierre de sesión"],
-        Confirm = ["¿Cancelar el apagado?", "¿Cancelar el reinicio?", "¿Cancelar el cierre de sesión?"],
-        Comment = ["WinClose: apagado programado", "WinClose: reinicio programado", "WinClose: cierre de sesión programado"],
+        Actions = ["Apagar", "Reiniciar", "Cerrar sesión", "Suspender"],
+        Titles = ["Apagado", "Reinicio", "Cierre de sesión", "Suspensión"],
+        Schedule = ["Programar apagado", "Programar reinicio", "Programar cierre de sesión", "Programar suspensión"],
+        Countdown = ["Apagado", "Reinicio", "Cierre de sesión", "Suspensión"],
+        Confirm = ["¿Cancelar el apagado?", "¿Cancelar el reinicio?", "¿Cancelar el cierre de sesión?", "¿Cancelar la suspensión?"],
+        Comment = ["WinClose: apagado programado", "WinClose: reinicio programado", "WinClose: cierre de sesión programado", "WinClose: suspensión programada"],
         Modes = ["A una hora", "Tras un tiempo"],
         UnitHour = "hora", UnitMinute = "minuto", UnitHours = "horas", UnitMinutes = "minutos",
         D = "d", H = "h", Min = "min",
@@ -313,18 +321,19 @@ internal static class Languages
         Sec = "s",
         Saver = "Salvapantallas «lluvia digital»", SaverSub = "Por inactividad en la cuenta atrás",
         SaverHint = "Mueve el ratón o pulsa una tecla para volver",
+        SleepNote = "Las apps abiertas seguirán abiertas.", SleepStatus = "Las aplicaciones seguirán abiertas",
     };
 
     public static readonly Lang Italian = new()
     {
         Code = "it-IT", Name = "Italiano",
         Subtitle = "Azione di sistema forzata all'ora scelta",
-        Actions = ["Arresta", "Riavvia", "Disconnetti"],
-        Titles = ["Arresto del sistema", "Riavvio", "Disconnessione"],
-        Schedule = ["Pianifica arresto", "Pianifica riavvio", "Pianifica disconnessione"],
-        Countdown = ["Arresto", "Riavvio", "Disconnessione"],
-        Confirm = ["Annullare l'arresto?", "Annullare il riavvio?", "Annullare la disconnessione?"],
-        Comment = ["WinClose: arresto pianificato", "WinClose: riavvio pianificato", "WinClose: disconnessione pianificata"],
+        Actions = ["Arresta", "Riavvia", "Disconnetti", "Sospendi"],
+        Titles = ["Arresto del sistema", "Riavvio", "Disconnessione", "Sospensione"],
+        Schedule = ["Pianifica arresto", "Pianifica riavvio", "Pianifica disconnessione", "Pianifica sospensione"],
+        Countdown = ["Arresto", "Riavvio", "Disconnessione", "Sospensione"],
+        Confirm = ["Annullare l'arresto?", "Annullare il riavvio?", "Annullare la disconnessione?", "Annullare la sospensione?"],
+        Comment = ["WinClose: arresto pianificato", "WinClose: riavvio pianificato", "WinClose: disconnessione pianificata", "WinClose: sospensione pianificata"],
         Modes = ["A un'ora", "Dopo un tempo"],
         UnitHour = "ora", UnitMinute = "minuto", UnitHours = "ore", UnitMinutes = "minuti",
         D = "g", H = "h", Min = "min",
@@ -347,18 +356,19 @@ internal static class Languages
         Sec = "s",
         Saver = "Salvaschermo «pioggia digitale»", SaverSub = "Se inattivo durante il conto",
         SaverHint = "Muovi il mouse o premi un tasto per tornare",
+        SleepNote = "Le app aperte resteranno aperte.", SleepStatus = "Le app resteranno aperte",
     };
 
     public static readonly Lang Portuguese = new()
     {
         Code = "pt-BR", Name = "Português",
         Subtitle = "Ação forçada do sistema no horário definido",
-        Actions = ["Desligar", "Reiniciar", "Sair"],
-        Titles = ["Desligamento", "Reinicialização", "Encerrar sessão"],
-        Schedule = ["Agendar desligamento", "Agendar reinicialização", "Agendar encerramento de sessão"],
-        Countdown = ["Desligamento", "Reinicialização", "Encerrar sessão"],
-        Confirm = ["Cancelar o desligamento?", "Cancelar a reinicialização?", "Cancelar o encerramento?"],
-        Comment = ["WinClose: desligamento agendado", "WinClose: reinicialização agendada", "WinClose: encerramento de sessão agendado"],
+        Actions = ["Desligar", "Reiniciar", "Sair", "Suspender"],
+        Titles = ["Desligamento", "Reinicialização", "Encerrar sessão", "Suspensão"],
+        Schedule = ["Agendar desligamento", "Agendar reinicialização", "Agendar encerramento de sessão", "Agendar suspensão"],
+        Countdown = ["Desligamento", "Reinicialização", "Encerrar sessão", "Suspensão"],
+        Confirm = ["Cancelar o desligamento?", "Cancelar a reinicialização?", "Cancelar o encerramento?", "Cancelar a suspensão?"],
+        Comment = ["WinClose: desligamento agendado", "WinClose: reinicialização agendada", "WinClose: encerramento de sessão agendado", "WinClose: suspensão agendada"],
         Modes = ["Em um horário", "Após um tempo"],
         UnitHour = "hora", UnitMinute = "minuto", UnitHours = "horas", UnitMinutes = "minutos",
         D = "d", H = "h", Min = "min",
@@ -381,18 +391,19 @@ internal static class Languages
         Sec = "s",
         Saver = "Proteção de tela “chuva digital”", SaverSub = "Por inatividade na contagem",
         SaverHint = "Mova o mouse ou pressione uma tecla para voltar",
+        SleepNote = "Os apps abertos continuarão abertos.", SleepStatus = "Os aplicativos continuarão abertos",
     };
 
     public static readonly Lang Russian = new()
     {
         Code = "ru-RU", Name = "Русский",
         Subtitle = "Принудительное действие в заданное время",
-        Actions = ["Выключить", "Перезагрузка", "Выйти"],
-        Titles = ["Выключение", "Перезагрузка", "Выход из системы"],
-        Schedule = ["Запланировать выключение", "Запланировать перезагрузку", "Запланировать выход"],
-        Countdown = ["Выключение", "Перезагрузка", "Выход"],
-        Confirm = ["Отменить выключение?", "Отменить перезагрузку?", "Отменить выход?"],
-        Comment = ["WinClose: запланированное выключение", "WinClose: запланированная перезагрузка", "WinClose: запланированный выход"],
+        Actions = ["Выключить", "Перезагрузка", "Выйти", "Сон"],
+        Titles = ["Выключение", "Перезагрузка", "Выход из системы", "Спящий режим"],
+        Schedule = ["Запланировать выключение", "Запланировать перезагрузку", "Запланировать выход", "Запланировать сон"],
+        Countdown = ["Выключение", "Перезагрузка", "Выход", "Спящий режим"],
+        Confirm = ["Отменить выключение?", "Отменить перезагрузку?", "Отменить выход?", "Отменить спящий режим?"],
+        Comment = ["WinClose: запланированное выключение", "WinClose: запланированная перезагрузка", "WinClose: запланированный выход", "WinClose: запланированный спящий режим"],
         Modes = ["В указанное время", "Через время"],
         UnitHour = "час", UnitMinute = "минута", UnitHours = "часов", UnitMinutes = "минут",
         D = "д", H = "ч", Min = "мин",
@@ -415,18 +426,19 @@ internal static class Languages
         Sec = "с",
         Saver = "Заставка «цифровой дождь»", SaverSub = "При бездействии во время отсчёта",
         SaverHint = "Подвигайте мышью или нажмите клавишу, чтобы вернуться",
+        SleepNote = "Открытые приложения останутся открытыми.", SleepStatus = "Приложения останутся открытыми",
     };
 
     public static readonly Lang Chinese = new()
     {
         Code = "zh-CN", Name = "中文（简体）",
         Subtitle = "在指定时间强制执行系统操作",
-        Actions = ["关机", "重启", "注销"],
-        Titles = ["关机", "重启", "注销"],
-        Schedule = ["计划关机", "计划重启", "计划注销"],
-        Countdown = ["关机", "重启", "注销"],
-        Confirm = ["取消关机？", "取消重启？", "取消注销？"],
-        Comment = ["WinClose：计划关机", "WinClose：计划重启", "WinClose：计划注销"],
+        Actions = ["关机", "重启", "注销", "睡眠"],
+        Titles = ["关机", "重启", "注销", "睡眠"],
+        Schedule = ["计划关机", "计划重启", "计划注销", "计划睡眠"],
+        Countdown = ["关机", "重启", "注销", "睡眠"],
+        Confirm = ["取消关机？", "取消重启？", "取消注销？", "取消睡眠？"],
+        Comment = ["WinClose：计划关机", "WinClose：计划重启", "WinClose：计划注销", "WinClose：计划睡眠"],
         Modes = ["指定时间", "倒计时"],
         UnitHour = "时", UnitMinute = "分", UnitHours = "小时", UnitMinutes = "分钟",
         D = "天", H = "小时", Min = "分钟",
@@ -449,18 +461,19 @@ internal static class Languages
         Sec = "秒",
         Saver = "“数字雨”屏幕保护", SaverSub = "倒计时期间无操作时启动",
         SaverHint = "移动鼠标或按任意键返回",
+        SleepNote = "睡眠期间已打开的应用将保持打开。", SleepStatus = "应用将保持打开",
     };
 
     public static readonly Lang Japanese = new()
     {
         Code = "ja-JP", Name = "日本語",
         Subtitle = "指定した時刻にシステム操作を強制実行",
-        Actions = ["シャットダウン", "再起動", "サインアウト"],
-        Titles = ["シャットダウン", "再起動", "サインアウト"],
-        Schedule = ["シャットダウンを予約", "再起動を予約", "サインアウトを予約"],
-        Countdown = ["シャットダウン", "再起動", "サインアウト"],
-        Confirm = ["シャットダウンを取り消しますか？", "再起動を取り消しますか？", "サインアウトを取り消しますか？"],
-        Comment = ["WinClose: 予約されたシャットダウン", "WinClose: 予約された再起動", "WinClose: 予約されたサインアウト"],
+        Actions = ["シャットダウン", "再起動", "サインアウト", "スリープ"],
+        Titles = ["シャットダウン", "再起動", "サインアウト", "スリープ"],
+        Schedule = ["シャットダウンを予約", "再起動を予約", "サインアウトを予約", "スリープを予約"],
+        Countdown = ["シャットダウン", "再起動", "サインアウト", "スリープ"],
+        Confirm = ["シャットダウンを取り消しますか？", "再起動を取り消しますか？", "サインアウトを取り消しますか？", "スリープを取り消しますか？"],
+        Comment = ["WinClose: 予約されたシャットダウン", "WinClose: 予約された再起動", "WinClose: 予約されたサインアウト", "WinClose: 予約されたスリープ"],
         Modes = ["時刻を指定", "時間を指定"],
         UnitHour = "時", UnitMinute = "分", UnitHours = "時間", UnitMinutes = "分",
         D = "日", H = "時間", Min = "分",
@@ -483,6 +496,7 @@ internal static class Languages
         Sec = "秒",
         Saver = "デジタルレイン画面", SaverSub = "カウントダウン中に操作がないと起動",
         SaverHint = "マウスを動かすかキーを押すと戻ります",
+        SleepNote = "スリープ中も開いているアプリはそのまま残ります。", SleepStatus = "アプリは開いたままです",
     };
 
     public static readonly Lang[] All =

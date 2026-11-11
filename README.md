@@ -8,7 +8,7 @@ A small Windows Forms app for scheduling a **forced** shutdown, restart or sign-
 
 ## Features
 
-- **Action:** shut down, restart or sign out.
+- **Action:** shut down, restart, sign out or sleep.
 - **Time mode:**
   - *At a time*: a specific clock time. If it has already passed today, the action runs tomorrow.
   - *After a delay*: hours and minutes (up to 99 h 59 min).
@@ -34,7 +34,7 @@ WinClose.exe --lang de
 
 The **Automation** button at the bottom of the main window (or `WinClose.exe --automation`) opens a window with:
 
-- **Recurring actions** – shut down, restart or sign out at a set time on selected days of the week, with a countdown warning 1–60 minutes before (it can still be cancelled for that day).
+- **Recurring actions** – shut down, restart, sign out or sleep at a set time on selected days of the week, with a countdown warning 1–60 minutes before (it can still be cancelled for that day).
 - **Sign out when idle** – after N minutes without mouse/keyboard input a countdown appears; any input cancels it automatically.
 
 While automation is on, WinClose runs in the notification area and starts with Windows (`HKCU\...\Run`, no administrator rights needed). Turning everything off removes the icon and the autostart entry. A recurring action that was missed (computer off, nobody signed in) is skipped for that day.
@@ -47,7 +47,7 @@ WinClose.exe [action] [time] [options]
 
 | Parameter | Description |
 |---|---|
-| `shutdown` \| `s`, `restart` \| `r`, `logoff` \| `l` | Action |
+| `shutdown` \| `s`, `restart` \| `r`, `logoff` \| `l`, `sleep` \| `z` | Action |
 | `--at HH:mm` | At a clock time (tomorrow if already passed) |
 | `--in <duration>` | After a delay: `90` (minutes), `45m`, `1h30m`, `2h`, `1d2h`, `90s`, `1:30` |
 | `HH:mm` / `<duration>` | The time can also be given without an option: a value with `:` is a clock time, anything else is a delay |
@@ -77,10 +77,12 @@ The app uses the built-in `shutdown.exe`:
 | Shutdown  | `shutdown /s /f /t <sec> /d p:0:0` | Windows (scheduled right away) |
 | Restart   | `shutdown /r /f /t <sec> /d p:0:0` | Windows (scheduled right away) |
 | Sign out  | `shutdown /l /f`                   | WinClose, when time is up      |
+| Sleep     | `SetSuspendState` (powrprof.dll)   | WinClose, when time is up      |
 | Cancel    | `shutdown /a`                      | —                              |
 
 - Shutdown and restart are scheduled by Windows itself, so they happen even if WinClose is closed. If the system is still running 15 s after the deadline, the app forces the action again.
 - `shutdown /l` does not support a delay, so sign-out is performed by WinClose itself. WinClose must keep running until the countdown ends.
+- Sleep is also performed by WinClose itself (`shutdown.exe` cannot put the computer to sleep). Open apps stay open; after waking, WinClose returns to the main window.
 
 ## Download
 

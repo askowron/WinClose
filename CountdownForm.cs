@@ -36,8 +36,8 @@ internal sealed class CountdownForm : Form
     internal bool CancelOnInput { get; init; }
     private readonly uint _inputAtStart = Automation.LastInputTick();
 
-    private string _statusNormal = L.Current.StatusNormal;
-    /// <summary>Tekst stanu pod paskiem postępu (domyślnie „Aplikacje zostaną zamknięte”).</summary>
+    private string _statusNormal;
+    /// <summary>Tekst stanu pod paskiem postępu (domyślnie „Aplikacje zostaną zamknięte” / przy uśpieniu „pozostaną otwarte”).</summary>
     internal string Status
     {
         get => _statusNormal;
@@ -47,6 +47,7 @@ internal sealed class CountdownForm : Form
     public CountdownForm(PowerAction action, DateTime target)
     {
         _action = action;
+        _statusNormal = action == PowerAction.Sleep ? L.Current.SleepStatus : L.Current.StatusNormal;
         _statusConfirm = L.Current.ConfirmText(action);
         _target = target;
 
@@ -94,7 +95,7 @@ internal sealed class CountdownForm : Form
         _progress = new ProgressLine { Location = new Point(16, 92), Size = new Size(268, 4) };
         _lblStatus = new Label
         {
-            Text = L.Current.StatusNormal,
+            Text = _statusNormal,
             Font = Theme.TextFont(8.5f),
             ForeColor = Theme.SubText,
             TextAlign = ContentAlignment.MiddleLeft,
@@ -245,12 +246,15 @@ internal sealed class CountdownForm : Form
         // Utrzymuj na wierzchu (inne okna TopMost mogą je przykryć) – ale nie nad wygaszaczem
         if (now.Second % 5 == 0 && !_fade.Enabled && _rain is null) { TopMost = false; TopMost = true; }
 
-        // Wylogowanie: shutdown.exe nie obsługuje opóźnienia – wykonaj je sami w chwili upływu czasu.
+        // Wylogowanie / uśpienie: Windows ich nie planuje – wykonaj je sami w chwili upływu czasu.
         // Wyłączenie / restart: zabezpieczenie – 15 s po czasie system nadal działa → wymuś ponownie.
-        var fireAt = _action == PowerAction.Logoff ? _target : _target.AddSeconds(15);
+        var fireAt = _action.ScheduledBySystem() ? _target.AddSeconds(15) : _target;
         if (!Preview && !_fallbackFired && now >= fireAt)
         {
             _fallbackFired = true;
+            // Po uśpieniu aplikacja działa dalej – zamknij odliczanie przed zaśnięciem,
+            // by po wybudzeniu wrócić do okna ustawień (lub samego zasobnika).
+            if (_action == PowerAction.Sleep) Finish();
             ShutdownService.ExecuteNow(_action);
         }
     }
@@ -290,8 +294,14 @@ internal sealed class CountdownForm : Form
 
     private void CancelShutdown()
     {
-        // Wylogowanie nie jest planowane w Windows – nie anuluj cudzego zaplanowanego wyłączenia.
-        if (_action != PowerAction.Logoff && !Preview) ShutdownService.Abort();
+        // Wylogowanie / uśpienie nie są planowane w Windows – nie anuluj cudzego zaplanowanego wyłączenia.
+        if (_action.ScheduledBySystem() && !Preview) ShutdownService.Abort();
+        Finish();
+    }
+
+    /// <summary>Zamyka okno odliczania i przywraca okno ustawień (zdarzenie <see cref="Cancelled"/>).</summary>
+    private void Finish()
+    {
         _allowClose = true;
         Cancelled?.Invoke(this, EventArgs.Empty);
         Close();

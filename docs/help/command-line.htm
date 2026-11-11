@@ -24,6 +24,7 @@ as <code>--option value</code> or <code>--option=value</code>.</p>
 <tr><td><code>shutdown</code></td><td><code>s</code>, <code>poweroff</code>, <code>off</code></td><td>Shut down Windows</td></tr>
 <tr><td><code>restart</code></td><td><code>r</code>, <code>reboot</code></td><td>Restart Windows</td></tr>
 <tr><td><code>logoff</code></td><td><code>l</code>, <code>logout</code>, <code>signout</code>, <code>sign-out</code></td><td>Sign out the current user</td></tr>
+<tr><td><code>sleep</code></td><td><code>z</code>, <code>suspend</code>, <code>standby</code></td><td>Put the computer to sleep</td></tr>
 </table>
 
 <h2>Time</h2>
@@ -49,7 +50,7 @@ as <code>--option value</code> or <code>--option=value</code>.</p>
 <tr><th>Option</th><th>Meaning</th></tr>
 <tr><td><code>--no-window</code><br><code>--quiet</code>, <code>-q</code></td>
 <td>Schedule and exit immediately without showing the countdown window. Only for <i>shutdown</i> and
-<i>restart</i> &mdash; sign-out needs WinClose to keep running. Requires an action and a time.</td></tr>
+<i>restart</i> &mdash; sign-out and sleep need WinClose to keep running. Requires an action and a time.</td></tr>
 <tr><td><code>--cancel</code><br><code>-a</code>, <code>/a</code>, <code>--abort</code></td>
 <td>Cancel a scheduled shutdown or restart and exit.</td></tr>
 <tr><td><code>--lang &lt;code&gt;</code></td>
@@ -96,6 +97,9 @@ WinClose.exe restart --in 45m
 <span class="c">:: Sign out in 1 hour 30 minutes, English UI</span>
 WinClose.exe logoff 1h30m --lang en
 
+<span class="c">:: Sleep at 23:00</span>
+WinClose.exe sleep 23:00
+
 <span class="c">:: Shut down in 2 hours, no window (e.g. from Task Scheduler)</span>
 WinClose.exe s 2h --no-window
 
@@ -128,7 +132,7 @@ window lets the user cancel it.</p>
 
 <div class="warn"><b>Note:</b> scheduling a new shutdown or restart (and <code>--cancel</code>) removes any
 shutdown or restart that was scheduled before, including one scheduled by another program with
-<code>shutdown /t</code>. <code>--cancel</code> does not stop a <i>sign-out</i> countdown in a running WinClose
+<code>shutdown /t</code>. <code>--cancel</code> does not stop a <i>sign-out</i> or <i>sleep</i> countdown in a running WinClose
 window &mdash; use its <i>Cancel</i> button.</div>
 
 <div class="footer">WinClose Help</div>

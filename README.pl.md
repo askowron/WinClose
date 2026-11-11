@@ -6,7 +6,7 @@ Mała aplikacja Windows Forms do planowania **wymuszonego** wyłączenia, ponown
 
 ## Funkcje
 
-- **Akcja:** wyłączenie, restart albo wylogowanie.
+- **Akcja:** wyłączenie, restart, wylogowanie albo uśpienie.
 - **Tryb czasu:**
   - *O godzinie*: konkretna godzina. Jeśli już minęła, akcja wykona się jutro.
   - *Za określony czas*: opóźnienie w godzinach i minutach (do 99 godz. 59 min).
@@ -32,7 +32,7 @@ WinClose.exe --lang de
 
 Przycisk **Automatyzacja** na dole głównego okna (albo `WinClose.exe --automation`) otwiera okno z dwiema funkcjami:
 
-- **Akcje cykliczne** – wyłączenie, restart albo wylogowanie o zadanej godzinie w wybrane dni tygodnia. Na 1–60 minut przed akcją pojawia się odliczanie, które pozwala ją anulować na dany dzień.
+- **Akcje cykliczne** – wyłączenie, restart, wylogowanie albo uśpienie o zadanej godzinie w wybrane dni tygodnia. Na 1–60 minut przed akcją pojawia się odliczanie, które pozwala ją anulować na dany dzień.
 - **Wyloguj po bezczynności** – po N minutach bez użycia myszy i klawiatury pojawia się odliczanie. Każdy ruch myszy albo naciśnięcie klawisza przerywa je automatycznie.
 
 Gdy automatyzacja jest włączona, WinClose działa w obszarze powiadomień i uruchamia się razem z Windows (`HKCU\...\Run`, bez uprawnień administratora). Wyłączenie wszystkich opcji usuwa ikonę i wpis autostartu. Akcja cykliczna, którą przegapiono (komputer wyłączony albo nikt nie był zalogowany), jest pomijana na dany dzień.
@@ -45,7 +45,7 @@ WinClose.exe [action] [time] [options]
 
 | Parametr | Opis |
 |---|---|
-| `shutdown` \| `s`, `restart` \| `r`, `logoff` \| `l` | Akcja |
+| `shutdown` \| `s`, `restart` \| `r`, `logoff` \| `l`, `sleep` \| `z` | Akcja |
 | `--at HH:mm` | O godzinie (jutro, jeśli już minęła) |
 | `--in <duration>` | Po czasie: `90` (minuty), `45m`, `1h30m`, `2h`, `1d2h`, `90s`, `1:30` |
 | `HH:mm` / `<duration>` | Czas można też podać bez opcji: wartość z `:` to godzina, każda inna to opóźnienie |
@@ -75,10 +75,12 @@ Aplikacja korzysta z systemowego `shutdown.exe`:
 | Wyłączenie   | `shutdown /s /f /t <sek> /d p:0:0` | Windows (zaplanowane od razu)   |
 | Restart      | `shutdown /r /f /t <sek> /d p:0:0` | Windows (zaplanowane od razu)   |
 | Wylogowanie  | `shutdown /l /f`                   | WinClose, w chwili upływu czasu |
+| Uśpienie     | `SetSuspendState` (powrprof.dll)   | WinClose, w chwili upływu czasu |
 | Anulowanie   | `shutdown /a`                      | —                               |
 
 - Wyłączenie i restart planuje sam Windows, więc wykonają się nawet wtedy, gdy WinClose zostanie zamknięty. Jeśli 15 s po czasie system nadal działa, aplikacja wymusza akcję jeszcze raz.
 - `shutdown /l` nie obsługuje opóźnienia, więc wylogowanie wykonuje sam WinClose. Musi on więc działać aż do końca odliczania.
+- Uśpienie również wykonuje sam WinClose (`shutdown.exe` nie potrafi uśpić komputera). Otwarte aplikacje pozostają otwarte; po wybudzeniu WinClose wraca do okna głównego.
 
 ## Pobieranie
 

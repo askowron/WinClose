@@ -17,6 +17,7 @@ every Windows installation.</p>
 <tr><td>Shut down</td><td><code>shutdown /s /f /t &lt;seconds&gt; /d p:0:0 /c "&hellip;"</code></td><td>Windows &mdash; scheduled right away</td></tr>
 <tr><td>Restart</td><td><code>shutdown /r /f /t &lt;seconds&gt; /d p:0:0 /c "&hellip;"</code></td><td>Windows &mdash; scheduled right away</td></tr>
 <tr><td>Sign out</td><td><code>shutdown /l /f</code></td><td>WinClose &mdash; when the time is up</td></tr>
+<tr><td>Sleep</td><td><code>SetSuspendState</code> (powrprof.dll)</td><td>WinClose &mdash; when the time is up</td></tr>
 <tr><td>Cancel</td><td><code>shutdown /a</code></td><td>&mdash;</td></tr>
 </table>
 
@@ -48,6 +49,14 @@ with no delay.</p>
 <code>shutdown /l /f</code> itself when the countdown reaches zero.</p>
 <div class="warn"><b>Important:</b> a sign-out happens only if WinClose is still running at that moment.
 If WinClose is ended (e.g. from Task Manager), the user is <b>not</b> signed out.</div>
+
+<h2>Sleep</h2>
+<p><code>shutdown.exe</code> cannot put the computer to sleep. WinClose counts down and calls the Windows function
+<code>SetSuspendState</code> when the countdown reaches zero. Applications are <b>not</b> closed &mdash; they stay open
+while the computer sleeps. Just before the computer goes to sleep the countdown window closes, so after waking
+WinClose returns to the main window (or, for a recurring action, to the notification area).</p>
+<div class="warn"><b>Important:</b> like sign-out, sleep happens only if WinClose is still running at that moment.
+If hibernation is configured to replace sleep (or hybrid sleep is on), Windows follows that setting.</div>
 
 <h2>Time limits</h2>
 <ul>

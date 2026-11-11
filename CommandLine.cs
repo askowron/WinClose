@@ -37,7 +37,7 @@ internal sealed class CliOptions
 internal static partial class CommandLine
 {
     public const string Usage = """
-        WinClose – scheduled forced shutdown / restart / sign-out
+        WinClose – scheduled forced shutdown / restart / sign-out / sleep
 
         Usage:
           WinClose.exe [action] [time] [options]
@@ -46,6 +46,7 @@ internal static partial class CommandLine
           shutdown | s            shut down
           restart  | r            restart
           logoff   | l            sign out (aliases: logout, signout)
+          sleep    | z            sleep (aliases: suspend, standby)
 
         Time (positional or with an option):
           --at HH:mm              at a clock time (tomorrow if already passed), e.g. 22:30
@@ -55,7 +56,7 @@ internal static partial class CommandLine
 
         Options:
           --no-window             schedule and exit without the countdown window
-                                  (shutdown / restart only – sign-out needs WinClose running)
+                                  (shutdown / restart only – sign-out and sleep need WinClose running)
           --cancel | -a           cancel a scheduled shutdown / restart and exit
           --lang <code>           UI language for this run: en pl de fr es it pt ru zh ja
           --automation            open the Automation window (recurring actions, idle sign-out)
@@ -165,8 +166,8 @@ internal static partial class CommandLine
             }
         }
 
-        if (o.NoWindow && o.Action == PowerAction.Logoff)
-            return Fail(out error, "--no-window cannot be used with logoff: WinClose must keep running to sign out.");
+        if (o.NoWindow && o.Action is PowerAction appAction && !appAction.ScheduledBySystem())
+            return Fail(out error, $"--no-window cannot be used with {appAction.ToString().ToLowerInvariant()}: WinClose must keep running to perform it.");
         if (o.NoWindow && !o.IsComplete && !o.Cancel && !o.Help)
             return Fail(out error, "--no-window requires an action and a time.");
 
@@ -196,6 +197,7 @@ internal static partial class CommandLine
         "shutdown" or "s" or "poweroff" or "off" => PowerAction.Shutdown,
         "restart" or "r" or "reboot" => PowerAction.Restart,
         "logoff" or "l" or "logout" or "signout" or "sign-out" => PowerAction.Logoff,
+        "sleep" or "z" or "suspend" or "standby" => PowerAction.Sleep,
         _ => null,
     };
 

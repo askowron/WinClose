@@ -6,7 +6,7 @@ Um pequeno aplicativo Windows Forms para agendar o desligamento, a reinicializa�
 
 ## Recursos
 
-- **Ação:** desligar, reiniciar ou sair.
+- **Ação:** desligar, reiniciar, sair ou suspender.
 - **Modo:**
   - *Em um horário*: um horário específico. Se hoje ele já passou, a ação acontece amanhã.
   - *Após um tempo*: horas e minutos (até 99 h 59 min).
@@ -32,7 +32,7 @@ WinClose.exe --lang pt
 
 O botão **Automação** na parte de baixo da janela principal (ou `WinClose.exe --automation`) abre uma janela com:
 
-- **Ações recorrentes** – desligar, reiniciar ou sair em um horário fixo nos dias escolhidos, com contagem de aviso 1–60 minutos antes (ainda dá para cancelar naquele dia).
+- **Ações recorrentes** – desligar, reiniciar, sair ou suspender em um horário fixo nos dias escolhidos, com contagem de aviso 1–60 minutos antes (ainda dá para cancelar naquele dia).
 - **Sair por inatividade** – após N minutos sem mouse ou teclado aparece uma contagem; qualquer atividade a cancela automaticamente.
 
 Com a automação ativa, o WinClose fica na área de notificação e inicia com o Windows (`HKCU\...\Run`, sem direitos de administrador). Desativando tudo, o ícone e a entrada de inicialização são removidos. Uma ação recorrente perdida (computador desligado, ninguém conectado) é ignorada naquele dia.
@@ -45,7 +45,7 @@ WinClose.exe [action] [time] [options]
 
 | Parâmetro | Descrição |
 |---|---|
-| `shutdown` \| `s`, `restart` \| `r`, `logoff` \| `l` | Ação |
+| `shutdown` \| `s`, `restart` \| `r`, `logoff` \| `l`, `sleep` \| `z` | Ação |
 | `--at HH:mm` | Em um horário (amanhã, se já passou) |
 | `--in <duration>` | Após um tempo: `90` (minutos), `45m`, `1h30m`, `2h`, `1d2h`, `90s`, `1:30` |
 | `HH:mm` / `<duration>` | O horário também pode ser informado sem opção: um valor com `:` é um horário, qualquer outro é um atraso |
@@ -75,10 +75,12 @@ O aplicativo usa a ferramenta `shutdown.exe` do Windows:
 | Desligamento      | `shutdown /s /f /t <seg> /d p:0:0` | Windows (agendado na hora)     |
 | Reinicialização   | `shutdown /r /f /t <seg> /d p:0:0` | Windows (agendado na hora)     |
 | Sair              | `shutdown /l /f`                   | WinClose, quando o tempo acaba |
+| Suspender         | `SetSuspendState` (powrprof.dll)   | WinClose, quando o tempo acaba |
 | Cancelamento      | `shutdown /a`                      | —                              |
 
 - O desligamento e a reinicialização são agendados pelo próprio Windows, então acontecem mesmo que o WinClose seja fechado. Se o sistema ainda estiver ligado 15 s após o prazo, o aplicativo força a ação de novo.
 - `shutdown /l` não aceita atraso, por isso o próprio WinClose encerra a sessão. O WinClose precisa ficar aberto até o fim da contagem.
+- A suspensão também é feita pelo próprio WinClose (`shutdown.exe` não consegue suspender o computador). Os aplicativos continuam abertos; ao retomar, o WinClose volta à janela principal.
 
 ## Download
 

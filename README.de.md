@@ -6,7 +6,7 @@ Eine kleine Windows-Forms-App, die Windows zu einer festgelegten Uhrzeit oder na
 
 ## Funktionen
 
-- **Aktion:** Herunterfahren, Neustart oder Abmelden.
+- **Aktion:** Herunterfahren, Neustart, Abmelden oder Energie sparen.
 - **Zeitmodus:**
   - *Um Uhrzeit*: eine bestimmte Uhrzeit. Ist sie heute schon vorbei, wird die Aktion morgen ausgeführt.
   - *Nach Dauer*: Stunden und Minuten (bis 99 Std. 59 Min.).
@@ -32,7 +32,7 @@ WinClose.exe --lang de
 
 Die Schaltfläche **Automatisierung** unten im Hauptfenster (oder `WinClose.exe --automation`) öffnet ein Fenster mit:
 
-- **Wiederkehrende Aktionen** – Herunterfahren, Neustart oder Abmelden zu einer festen Uhrzeit an ausgewählten Wochentagen, mit Countdown 1–60 Minuten vorher (für diesen Tag noch abbrechbar).
+- **Wiederkehrende Aktionen** – Herunterfahren, Neustart, Abmelden oder Energie sparen zu einer festen Uhrzeit an ausgewählten Wochentagen, mit Countdown 1–60 Minuten vorher (für diesen Tag noch abbrechbar).
 - **Bei Inaktivität abmelden** – nach N Minuten ohne Maus-/Tastatureingabe erscheint ein Countdown; jede Eingabe bricht ihn automatisch ab.
 
 Solange die Automatisierung aktiv ist, läuft WinClose im Infobereich und startet mit Windows (`HKCU\...\Run`, keine Administratorrechte nötig). Wird alles ausgeschaltet, verschwinden Symbol und Autostart-Eintrag. Eine verpasste wiederkehrende Aktion (Computer aus, niemand angemeldet) wird für diesen Tag übersprungen.
@@ -45,7 +45,7 @@ WinClose.exe [action] [time] [options]
 
 | Parameter | Beschreibung |
 |---|---|
-| `shutdown` \| `s`, `restart` \| `r`, `logoff` \| `l` | Aktion |
+| `shutdown` \| `s`, `restart` \| `r`, `logoff` \| `l`, `sleep` \| `z` | Aktion |
 | `--at HH:mm` | Um eine Uhrzeit (morgen, falls schon vorbei) |
 | `--in <duration>` | Nach einer Dauer: `90` (Minuten), `45m`, `1h30m`, `2h`, `1d2h`, `90s`, `1:30` |
 | `HH:mm` / `<duration>` | Die Zeit kann auch ohne Option angegeben werden: ein Wert mit `:` ist eine Uhrzeit, alles andere eine Dauer |
@@ -75,10 +75,12 @@ Die App verwendet das in Windows enthaltene `shutdown.exe`:
 | Herunterfahren  | `shutdown /s /f /t <Sek> /d p:0:0` | Windows (sofort geplant)       |
 | Neustart        | `shutdown /r /f /t <Sek> /d p:0:0` | Windows (sofort geplant)       |
 | Abmelden        | `shutdown /l /f`                   | WinClose, wenn die Zeit abläuft |
+| Energie sparen  | `SetSuspendState` (powrprof.dll)   | WinClose, wenn die Zeit abläuft |
 | Abbrechen       | `shutdown /a`                      | —                              |
 
 - Herunterfahren und Neustart plant Windows selbst, sie finden also auch statt, wenn WinClose beendet wird. Läuft das System 15 s nach Ablauf noch, erzwingt die App die Aktion erneut.
 - `shutdown /l` unterstützt keine Verzögerung, deshalb führt WinClose die Abmeldung selbst aus. WinClose muss bis zum Ende des Countdowns laufen.
+- Auch den Energiesparmodus führt WinClose selbst aus (`shutdown.exe` kann den Computer nicht in den Energiesparmodus versetzen). Offene Apps bleiben geöffnet; nach dem Aufwachen kehrt WinClose zum Hauptfenster zurück.
 
 ## Download
 

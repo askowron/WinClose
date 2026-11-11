@@ -6,7 +6,7 @@ Une petite application Windows Forms pour planifier un arrêt, un redémarrage o
 
 ## Fonctionnalités
 
-- **Action :** arrêt, redémarrage ou déconnexion.
+- **Action :** arrêt, redémarrage, déconnexion ou mise en veille.
 - **Mode :**
   - *À une heure* : une heure précise. Si elle est déjà passée aujourd'hui, l'action a lieu demain.
   - *Après un délai* : heures et minutes (jusqu'à 99 h 59 min).
@@ -32,7 +32,7 @@ WinClose.exe --lang fr
 
 Le bouton **Automatisation** en bas de la fenêtre principale (ou `WinClose.exe --automation`) ouvre une fenêtre avec :
 
-- **Actions récurrentes** – arrêt, redémarrage ou déconnexion à une heure fixe certains jours de la semaine, avec un compte à rebours 1 à 60 minutes avant (encore annulable pour ce jour-là).
+- **Actions récurrentes** – arrêt, redémarrage, déconnexion ou mise en veille à une heure fixe certains jours de la semaine, avec un compte à rebours 1 à 60 minutes avant (encore annulable pour ce jour-là).
 - **Déconnecter si inactif** – après N minutes sans souris ni clavier, un compte à rebours apparaît ; toute action l'annule automatiquement.
 
 Tant que l'automatisation est active, WinClose tourne dans la zone de notification et démarre avec Windows (`HKCU\...\Run`, sans droits administrateur). Tout désactiver supprime l'icône et l'entrée de démarrage. Une action récurrente manquée (ordinateur éteint, personne connecté) est ignorée pour ce jour.
@@ -45,7 +45,7 @@ WinClose.exe [action] [time] [options]
 
 | Paramètre | Description |
 |---|---|
-| `shutdown` \| `s`, `restart` \| `r`, `logoff` \| `l` | Action |
+| `shutdown` \| `s`, `restart` \| `r`, `logoff` \| `l`, `sleep` \| `z` | Action |
 | `--at HH:mm` | À une heure précise (demain si elle est passée) |
 | `--in <duration>` | Après un délai : `90` (minutes), `45m`, `1h30m`, `2h`, `1d2h`, `90s`, `1:30` |
 | `HH:mm` / `<duration>` | L'heure peut aussi être donnée sans option : une valeur avec `:` est une heure, toute autre un délai |
@@ -75,10 +75,12 @@ L'application utilise l'outil `shutdown.exe` intégré à Windows :
 | Arrêt         | `shutdown /s /f /t <sec> /d p:0:0` | Windows (planifié aussitôt)     |
 | Redémarrage   | `shutdown /r /f /t <sec> /d p:0:0` | Windows (planifié aussitôt)     |
 | Déconnexion   | `shutdown /l /f`                   | WinClose, à l'échéance          |
+| Mise en veille | `SetSuspendState` (powrprof.dll)   | WinClose, à l'échéance          |
 | Annulation    | `shutdown /a`                      | —                               |
 
 - L'arrêt et le redémarrage sont planifiés par Windows lui-même : ils ont lieu même si WinClose est fermé. Si le système tourne encore 15 s après l'échéance, l'application force à nouveau l'action.
 - `shutdown /l` ne prend pas en charge de délai, donc WinClose effectue lui-même la déconnexion. WinClose doit rester ouvert jusqu'à la fin du compte à rebours.
+- La mise en veille est aussi effectuée par WinClose lui-même (`shutdown.exe` ne sait pas mettre l'ordinateur en veille). Les applications restent ouvertes ; au réveil, WinClose revient à la fenêtre principale.
 
 ## Téléchargement
 

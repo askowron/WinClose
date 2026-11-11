@@ -6,7 +6,7 @@ Una piccola app Windows Forms per pianificare l'arresto, il riavvio o la disconn
 
 ## Funzionalità
 
-- **Azione:** arresto, riavvio o disconnessione.
+- **Azione:** arresto, riavvio, disconnessione o sospensione.
 - **Modalità:**
   - *A un'ora*: un orario preciso. Se oggi è già passato, l'azione avviene domani.
   - *Dopo un tempo*: ore e minuti (fino a 99 h 59 min).
@@ -32,7 +32,7 @@ WinClose.exe --lang it
 
 Il pulsante **Automazione** in fondo alla finestra principale (o `WinClose.exe --automation`) apre una finestra con:
 
-- **Azioni periodiche** – arresto, riavvio o disconnessione a un orario fisso nei giorni scelti, con conto alla rovescia di avviso 1–60 minuti prima (ancora annullabile per quel giorno).
+- **Azioni periodiche** – arresto, riavvio, disconnessione o sospensione a un orario fisso nei giorni scelti, con conto alla rovescia di avviso 1–60 minuti prima (ancora annullabile per quel giorno).
 - **Disconnetti se inattivo** – dopo N minuti senza mouse né tastiera compare un conto alla rovescia; qualsiasi attività lo annulla automaticamente.
 
 Con l'automazione attiva, WinClose è nell'area di notifica e si avvia con Windows (`HKCU\...\Run`, senza diritti di amministratore). Disattivando tutto, icona e avvio automatico vengono rimossi. Un'azione periodica persa (computer spento, nessun utente connesso) viene saltata per quel giorno.
@@ -45,7 +45,7 @@ WinClose.exe [action] [time] [options]
 
 | Parametro | Descrizione |
 |---|---|
-| `shutdown` \| `s`, `restart` \| `r`, `logoff` \| `l` | Azione |
+| `shutdown` \| `s`, `restart` \| `r`, `logoff` \| `l`, `sleep` \| `z` | Azione |
 | `--at HH:mm` | A un'ora precisa (domani se è già passata) |
 | `--in <duration>` | Dopo un tempo: `90` (minuti), `45m`, `1h30m`, `2h`, `1d2h`, `90s`, `1:30` |
 | `HH:mm` / `<duration>` | L'ora si può indicare anche senza opzione: un valore con `:` è un orario, qualsiasi altro è un ritardo |
@@ -75,10 +75,12 @@ L'app usa lo strumento `shutdown.exe` incluso in Windows:
 | Arresto         | `shutdown /s /f /t <sec> /d p:0:0` | Windows (pianificato subito)    |
 | Riavvio         | `shutdown /r /f /t <sec> /d p:0:0` | Windows (pianificato subito)    |
 | Disconnessione  | `shutdown /l /f`                   | WinClose, allo scadere del tempo |
+| Sospensione     | `SetSuspendState` (powrprof.dll)   | WinClose, allo scadere del tempo |
 | Annullamento    | `shutdown /a`                      | —                               |
 
 - Arresto e riavvio vengono pianificati da Windows stesso, quindi avvengono anche se WinClose viene chiuso. Se il sistema è ancora acceso 15 s dopo la scadenza, l'app forza di nuovo l'azione.
 - `shutdown /l` non supporta il ritardo, quindi la disconnessione la esegue WinClose. WinClose deve restare aperto fino alla fine del conto alla rovescia.
+- Anche la sospensione la esegue WinClose (`shutdown.exe` non può sospendere il computer). Le app restano aperte; al risveglio WinClose torna alla finestra principale.
 
 ## Download
 

@@ -6,7 +6,7 @@ Una pequeña aplicación de Windows Forms para programar el apagado, el reinicio
 
 ## Funciones
 
-- **Acción:** apagar, reiniciar o cerrar sesión.
+- **Acción:** apagar, reiniciar, cerrar sesión o suspender.
 - **Modo:**
   - *A una hora*: una hora concreta. Si hoy ya ha pasado, la acción se ejecuta mañana.
   - *Tras un tiempo*: horas y minutos (hasta 99 h 59 min).
@@ -32,7 +32,7 @@ WinClose.exe --lang es
 
 El botón **Automatización** en la parte inferior de la ventana principal (o `WinClose.exe --automation`) abre una ventana con:
 
-- **Acciones periódicas** – apagar, reiniciar o cerrar sesión a una hora fija en los días elegidos, con una cuenta atrás de aviso 1–60 minutos antes (aún se puede cancelar ese día).
+- **Acciones periódicas** – apagar, reiniciar, cerrar sesión o suspender a una hora fija en los días elegidos, con una cuenta atrás de aviso 1–60 minutos antes (aún se puede cancelar ese día).
 - **Cerrar sesión por inactividad** – tras N minutos sin ratón ni teclado aparece una cuenta atrás; cualquier actividad la cancela automáticamente.
 
 Mientras la automatización está activa, WinClose se ejecuta en el área de notificación y se inicia con Windows (`HKCU\...\Run`, sin permisos de administrador). Al desactivarlo todo se quitan el icono y la entrada de inicio. Una acción periódica perdida (equipo apagado, nadie con sesión iniciada) se omite ese día.
@@ -45,7 +45,7 @@ WinClose.exe [action] [time] [options]
 
 | Parámetro | Descripción |
 |---|---|
-| `shutdown` \| `s`, `restart` \| `r`, `logoff` \| `l` | Acción |
+| `shutdown` \| `s`, `restart` \| `r`, `logoff` \| `l`, `sleep` \| `z` | Acción |
 | `--at HH:mm` | A una hora (mañana si ya ha pasado) |
 | `--in <duration>` | Tras un tiempo: `90` (minutos), `45m`, `1h30m`, `2h`, `1d2h`, `90s`, `1:30` |
 | `HH:mm` / `<duration>` | La hora también se puede indicar sin opción: un valor con `:` es una hora, cualquier otro es un retardo |
@@ -75,10 +75,12 @@ La aplicación usa la herramienta `shutdown.exe` incluida en Windows:
 | Apagado           | `shutdown /s /f /t <seg> /d p:0:0` | Windows (programado al instante) |
 | Reinicio          | `shutdown /r /f /t <seg> /d p:0:0` | Windows (programado al instante) |
 | Cierre de sesión  | `shutdown /l /f`                   | WinClose, al acabar el tiempo    |
+| Suspensión        | `SetSuspendState` (powrprof.dll)   | WinClose, al acabar el tiempo    |
 | Cancelación       | `shutdown /a`                      | —                                |
 
 - El apagado y el reinicio los programa el propio Windows, así que se producen aunque WinClose se cierre. Si el sistema sigue funcionando 15 s después de la hora, la aplicación vuelve a forzar la acción.
 - `shutdown /l` no admite retardo, por lo que el cierre de sesión lo realiza WinClose. WinClose debe seguir abierto hasta que termine la cuenta atrás.
+- La suspensión también la realiza WinClose (`shutdown.exe` no puede suspender el equipo). Las aplicaciones siguen abiertas; al reanudar, WinClose vuelve a la ventana principal.
 
 ## Descarga
 

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 
 namespace WinClose;
 
@@ -8,6 +9,7 @@ internal enum PowerAction
     Shutdown,
     Restart,
     Logoff,
+    Sleep,
 }
 
 internal static class PowerActionExt
@@ -16,8 +18,15 @@ internal static class PowerActionExt
     {
         PowerAction.Restart => Theme.GlyphRestart,
         PowerAction.Logoff => Theme.GlyphSignOut,
+        PowerAction.Sleep => Theme.GlyphSleep,
         _ => Theme.GlyphPower,
     };
+
+    /// <summary>
+    /// Wyłączenie i restart planuje Windows (shutdown /t). Wylogowanie i uśpienie
+    /// wykonuje sama aplikacja w chwili upływu czasu – musi wtedy działać.
+    /// </summary>
+    public static bool ScheduledBySystem(this PowerAction a) => a is PowerAction.Shutdown or PowerAction.Restart;
 }
 
 /// <summary>
@@ -34,7 +43,8 @@ internal static class ShutdownService
     ///   /f     – wymuszenie zamknięcia aplikacji bez ostrzeżenia (ignoruje programy blokujące zamknięcie)
     ///   /t     – opóźnienie w sekundach
     ///   /d     – powód: planowane (p), Inne (0:0)
-    /// Wylogowanie (/l) nie obsługuje /t – jest wykonywane przez aplikację w chwili upływu czasu.
+    /// Wylogowanie (/l) nie obsługuje /t, a shutdown.exe nie usypia – obie akcje
+    /// wykonuje aplikacja w chwili upływu czasu.
     /// </summary>
     public static void Schedule(PowerAction action, int seconds)
     {
@@ -44,19 +54,31 @@ internal static class ShutdownService
         // Usuń ewentualne wcześniej zaplanowane zamknięcie (inaczej shutdown zwraca błąd 1190).
         Run("/a", throwOnError: false);
 
-        if (action == PowerAction.Logoff) return;
+        if (!action.ScheduledBySystem()) return;
 
         string sw = action == PowerAction.Restart ? "/r" : "/s";
         Run($"{sw} /f /t {seconds} /d p:0:0 /c \"{L.Current.CommentText(action)}\"", throwOnError: true);
     }
 
-    /// <summary>Natychmiastowe, wymuszone wykonanie akcji (wylogowanie lub zabezpieczenie po upływie czasu).</summary>
-    public static void ExecuteNow(PowerAction action) => Run(action switch
+    /// <summary>Natychmiastowe wykonanie akcji (wylogowanie, uśpienie lub zabezpieczenie po upływie czasu).</summary>
+    public static void ExecuteNow(PowerAction action)
     {
-        PowerAction.Restart => "/r /f /t 0",
-        PowerAction.Logoff => "/l /f",
-        _ => "/s /f /t 0",
-    }, throwOnError: false);
+        if (action == PowerAction.Sleep)
+        {
+            // Uśpienie (S3 / Modern Standby); przy włączonej hibernacji hybrydowej Windows zrobi uśpienie hybrydowe.
+            SetSuspendState(false, false, false);
+            return;
+        }
+        Run(action switch
+        {
+            PowerAction.Restart => "/r /f /t 0",
+            PowerAction.Logoff => "/l /f",
+            _ => "/s /f /t 0",
+        }, throwOnError: false);
+    }
+
+    [DllImport("powrprof.dll", SetLastError = true)]
+    private static extern bool SetSuspendState(bool hibernate, bool forceCritical, bool disableWakeEvent);
 
     /// <summary>Anuluje zaplanowane zamknięcie.</summary>
     public static bool Abort() => Run("/a", throwOnError: false) == 0;
