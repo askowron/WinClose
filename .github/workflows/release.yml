@@ -22,6 +22,8 @@ concurrency:
 jobs:
   release:
     runs-on: windows-latest
+    env:
+      WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -114,3 +116,16 @@ jobs:
             --title "WinClose $v" `
             --notes $notes `
             --generate-notes
+
+      # Aktualizacja pakietu APPIT.WinClose w winget (PR do microsoft/winget-pkgs).
+      # Wymaga sekretu WINGET_TOKEN (klasyczny PAT, zakres public_repo) i pakietu już
+      # obecnego w winget-pkgs. Bez sekretu krok jest pomijany; błąd nie psuje wydania.
+      - name: Publish to WinGet
+        if: ${{ env.WINGET_TOKEN != '' }}
+        continue-on-error: true
+        uses: vedantmgoyal9/winget-releaser@v2
+        with:
+          identifier: APPIT.WinClose
+          release-tag: ${{ steps.ver.outputs.tag }}
+          installers-regex: '-win-x64\.zip$'
+          token: ${{ secrets.WINGET_TOKEN }}
