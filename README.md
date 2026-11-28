@@ -1,10 +1,32 @@
 **English** | [Polski](README.pl.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Español](README.es.md) | [Italiano](README.it.md) | [Português](README.pt.md) | [Русский](README.ru.md) | [中文](README.zh.md) | [日本語](README.ja.md)
 
-# WinClose
+<p align="center">
+  <img src="docs/help/images/app-icon.png" width="96" height="96" alt="WinClose">
+</p>
 
-[![Release](https://github.com/askowron/WinClose/actions/workflows/release.yml/badge.svg)](https://github.com/askowron/WinClose/actions/workflows/release.yml) [![Latest release](https://img.shields.io/github/v/release/askowron/WinClose)](https://github.com/askowron/WinClose/releases/latest)
+<h1 align="center">WinClose</h1>
 
-A small Windows Forms app for scheduling a **forced** shutdown, restart or sign-out of Windows at a set time or after a delay.
+<p align="center">
+  A small, modern Windows utility that performs a <b>forced</b> shutdown, restart, sign-out or sleep — at a set time or after a delay.<br>Countdown window, recurring automation, idle sign-out, command line, 10 languages and a digital rain screen saver.
+</p>
+
+<p align="center">
+  <a href="https://github.com/askowron/WinClose/actions/workflows/release.yml"><img src="https://github.com/askowron/WinClose/actions/workflows/release.yml/badge.svg" alt="Release build"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white" alt="Windows 10 | 11">
+  <img src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white" alt=".NET 10">
+  <img src="https://img.shields.io/badge/languages-10-2ea44f" alt="10 languages">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-6c84ff" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/askowron/WinClose/releases/latest"><b>⬇️ Download</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/askowron/WinClose/releases">All releases</a> &nbsp;·&nbsp;
+  <a href="docs/WinClose.chm">📖 Help (CHM)</a>
+</p>
+
+<p align="center">
+  <img src="docs/help/images/main-window.png" width="300" alt="WinClose">
+</p>
 
 ## Features
 
@@ -18,7 +40,23 @@ A small Windows Forms app for scheduling a **forced** shutdown, restart or sign-
 - **10 languages:** English, Polski, Deutsch, Français, Español, Italiano, Português, Русский, 中文, 日本語.
 - Dark theme, rounded corners (Windows 11) and high-DPI support.
 
-> ⚠️ Open apps are closed **without saving** (`/f`).
+> ⚠️ Shutdown, restart and sign-out close open apps **without saving** (`/f`). Sleep keeps them open.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/help/images/main-sleep.png" width="260" alt="Sleep after a delay"><br><sub>Sleep after a delay</sub></td>
+    <td align="center"><img src="docs/help/images/automation.png" width="300" alt="Automation"><br><sub>Automation</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/help/images/countdown.png" width="300" alt="Countdown"><br><sub>Countdown</sub></td>
+    <td align="center"><img src="docs/help/images/countdown-urgent.png" width="300" alt="Last minute"><br><sub>Last minute</sub></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><img src="docs/help/images/screensaver.png" width="640" alt="Digital rain screen saver"><br><sub>Digital rain screen saver</sub></td>
+  </tr>
+</table>
 
 ## Language
 
@@ -103,24 +141,29 @@ bin\Release\net10.0-windows\WinClose.exe
 or directly:
 
 ```sh
-dotnet run -c Release
+dotnet run --project src/WinClose -c Release
 ```
 
 ## Project layout
 
 | File                 | Contents                                                        |
 |----------------------|-----------------------------------------------------------------|
-| `Program.cs`         | Entry point, language selection                                 |
-| `MainForm.cs`        | Settings window: action, mode, time, summary, language menu     |
-| `CountdownForm.cs`   | Countdown window in the screen corner                           |
-| `DigitalRain.cs`     | Full-screen “digital rain” screen saver |
-| `ShutdownService.cs` | `PowerAction` and the `shutdown.exe` wrapper                    |
-| `Strings.cs`         | UI texts for all languages                                      |
-| `Settings.cs`        | Saved settings (registry)                                       |
-| `CommandLine.cs`     | Command-line parameters |
-| `Automation.cs`      | Automation settings, autostart, idle detection |
-| `Agent.cs`           | Background agent: tray icon, recurring actions, idle sign-out |
-| `AutomationForm.cs`  | Automation window |
-| `ModernControls.cs`  | Custom controls: button, segmented switch, spinner, dark menu   |
-| `Theme.cs`           | Colors, fonts, icons (Segoe Fluent Icons / MDL2), DWM           |
+| `src/WinClose/Program.cs`         | Entry point, language selection                                 |
+| `src/WinClose/MainForm.cs`        | Settings window: action, mode, time, summary, language menu     |
+| `src/WinClose/CountdownForm.cs`   | Countdown window in the screen corner                           |
+| `src/WinClose/DigitalRain.cs`     | Full-screen “digital rain” screen saver |
+| `src/WinClose/ShutdownService.cs` | `PowerAction` and the `shutdown.exe` wrapper                    |
+| `src/WinClose/Strings.cs`         | UI texts for all languages                                      |
+| `src/WinClose/Settings.cs`        | Saved settings (registry)                                       |
+| `src/WinClose/CommandLine.cs`     | Command-line parameters |
+| `src/WinClose/Automation.cs`      | Automation settings, autostart, idle detection |
+| `src/WinClose/Agent.cs`           | Background agent: tray icon, recurring actions, idle sign-out |
+| `src/WinClose/AutomationForm.cs`  | Automation window |
+| `src/WinClose/ModernControls.cs`  | Custom controls: button, segmented switch, spinner, dark menu   |
+| `src/WinClose/Theme.cs`           | Colors, fonts, icons (Segoe Fluent Icons / MDL2), DWM           |
 | `docs/help/`         | CHM help (English): sources, screenshots, `build.ps1` → `docs/WinClose.chm` (F1 in the app) |
+| `tests/WinClose.Tests/` | Unit tests (xUnit), run with `dotnet test` |
+
+## License
+
+[MIT](LICENSE) © 2026 Adam Skowroński

@@ -15,6 +15,7 @@ internal static class DocScreenshots
     {
         Directory.CreateDirectory(dir);
         L.Use(lang);
+        using (var logo = Theme.RenderAppIcon(128)) logo.Save(Path.Combine(dir, "app-icon.png"), ImageFormat.Png);
 
         var main = new MainForm { StartPosition = FormStartPosition.Manual, Location = new Point(160, 80), TopMost = true };
         main.Shown += async (_, _) =>
@@ -29,6 +30,9 @@ internal static class DocScreenshots
                 main.Prefill(new CliOptions { Action = PowerAction.Logoff, At = new TimeOnly(23, 0) });
                 await Shot(dir, "main-signout", main);
 
+                main.Prefill(new CliOptions { Action = PowerAction.Sleep, In = TimeSpan.FromMinutes(45) });
+                await Shot(dir, "main-sleep", main);
+
                 main.Prefill(new CliOptions { Action = PowerAction.Shutdown, At = new TimeOnly(22, 30) });
                 await Task.Delay(400);
                 var menu = main.ShowLanguageMenu();
@@ -40,7 +44,7 @@ internal static class DocScreenshots
                     Recurring =
                     [
                         new RecurringAction { Action = PowerAction.Shutdown, Hour = 23, Minute = 0, Days = 0b0011111, WarningMinutes = 5 },
-                        new RecurringAction { Action = PowerAction.Restart, Hour = 4, Minute = 30, Days = 0b1000000, WarningMinutes = 10 },
+                        new RecurringAction { Action = PowerAction.Sleep, Hour = 1, Minute = 0, Days = 0b1100000, WarningMinutes = 2 },
                     ],
                     IdleLogoff = true, IdleMinutes = 30, IdleWarningSeconds = 60,
                 }) { StartPosition = FormStartPosition.Manual, Location = new Point(600, 80), TopMost = true };

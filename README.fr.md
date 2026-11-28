@@ -1,8 +1,32 @@
 [English](README.md) | [Polski](README.pl.md) | [Deutsch](README.de.md) | **Français** | [Español](README.es.md) | [Italiano](README.it.md) | [Português](README.pt.md) | [Русский](README.ru.md) | [中文](README.zh.md) | [日本語](README.ja.md)
 
-# WinClose
+<p align="center">
+  <img src="docs/help/images/app-icon.png" width="96" height="96" alt="WinClose">
+</p>
 
-Une petite application Windows Forms pour planifier un arrêt, un redémarrage ou une déconnexion **forcés** de Windows à une heure donnée ou après un délai.
+<h1 align="center">WinClose</h1>
+
+<p align="center">
+  Un petit utilitaire Windows moderne qui <b>force</b> l'arrêt, le redémarrage, la déconnexion ou la mise en veille — à une heure donnée ou après un délai.<br>Fenêtre de compte à rebours, actions récurrentes, déconnexion si inactif, ligne de commande, 10 langues et un écran de veille « pluie de code ».
+</p>
+
+<p align="center">
+  <a href="https://github.com/askowron/WinClose/actions/workflows/release.yml"><img src="https://github.com/askowron/WinClose/actions/workflows/release.yml/badge.svg" alt="Release build"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white" alt="Windows 10 | 11">
+  <img src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white" alt=".NET 10">
+  <img src="https://img.shields.io/badge/languages-10-2ea44f" alt="10 languages">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-6c84ff" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/askowron/WinClose/releases/latest"><b>⬇️ Télécharger</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/askowron/WinClose/releases">Toutes les versions</a> &nbsp;·&nbsp;
+  <a href="docs/WinClose.chm">📖 Aide (CHM)</a>
+</p>
+
+<p align="center">
+  <img src="docs/help/images/main-window.png" width="300" alt="WinClose">
+</p>
 
 ## Fonctionnalités
 
@@ -16,7 +40,23 @@ Une petite application Windows Forms pour planifier un arrêt, un redémarrage o
 - **10 langues :** English, Polski, Deutsch, Français, Español, Italiano, Português, Русский, 中文, 日本語.
 - Thème sombre, coins arrondis (Windows 11) et prise en charge des écrans haute résolution (DPI).
 
-> ⚠️ Les applications ouvertes sont fermées **sans enregistrer** (`/f`).
+> ⚠️ L'arrêt, le redémarrage et la déconnexion ferment les applications **sans enregistrer** (`/f`). La mise en veille les laisse ouvertes.
+
+## Captures d'écran
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/help/images/main-sleep.png" width="260" alt="Mise en veille après un délai"><br><sub>Mise en veille après un délai</sub></td>
+    <td align="center"><img src="docs/help/images/automation.png" width="300" alt="Automatisation"><br><sub>Automatisation</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/help/images/countdown.png" width="300" alt="Compte à rebours"><br><sub>Compte à rebours</sub></td>
+    <td align="center"><img src="docs/help/images/countdown-urgent.png" width="300" alt="Dernière minute"><br><sub>Dernière minute</sub></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><img src="docs/help/images/screensaver.png" width="640" alt="Écran de veille « pluie de code »"><br><sub>Écran de veille « pluie de code »</sub></td>
+  </tr>
+</table>
 
 ## Langue
 
@@ -101,24 +141,29 @@ bin\Release\net10.0-windows\WinClose.exe
 ou directement :
 
 ```sh
-dotnet run -c Release
+dotnet run --project src/WinClose -c Release
 ```
 
 ## Structure du projet
 
 | Fichier              | Contenu                                                           |
 |----------------------|-------------------------------------------------------------------|
-| `Program.cs`         | Point d'entrée, choix de la langue                                |
-| `MainForm.cs`        | Fenêtre de réglages : action, mode, heure, résumé, menu de langue |
-| `CountdownForm.cs`   | Fenêtre de compte à rebours dans le coin de l'écran               |
-| `DigitalRain.cs`     | Écran de veille plein écran « pluie de code » |
-| `ShutdownService.cs` | `PowerAction` et wrapper de `shutdown.exe`                        |
-| `Strings.cs`         | Textes de l'interface dans toutes les langues                     |
-| `Settings.cs`        | Réglages enregistrés (registre)                                   |
-| `CommandLine.cs`     | Paramètres de ligne de commande |
-| `Automation.cs`      | Réglages d'automatisation, démarrage auto, détection d'inactivité |
-| `Agent.cs`           | Agent en arrière-plan : icône, actions récurrentes, déconnexion si inactif |
-| `AutomationForm.cs`  | Fenêtre d'automatisation |
-| `ModernControls.cs`  | Contrôles personnalisés : bouton, sélecteur, compteur, menu       |
-| `Theme.cs`           | Couleurs, polices, icônes (Segoe Fluent Icons / MDL2), DWM        |
+| `src/WinClose/Program.cs`         | Point d'entrée, choix de la langue                                |
+| `src/WinClose/MainForm.cs`        | Fenêtre de réglages : action, mode, heure, résumé, menu de langue |
+| `src/WinClose/CountdownForm.cs`   | Fenêtre de compte à rebours dans le coin de l'écran               |
+| `src/WinClose/DigitalRain.cs`     | Écran de veille plein écran « pluie de code » |
+| `src/WinClose/ShutdownService.cs` | `PowerAction` et wrapper de `shutdown.exe`                        |
+| `src/WinClose/Strings.cs`         | Textes de l'interface dans toutes les langues                     |
+| `src/WinClose/Settings.cs`        | Réglages enregistrés (registre)                                   |
+| `src/WinClose/CommandLine.cs`     | Paramètres de ligne de commande |
+| `src/WinClose/Automation.cs`      | Réglages d'automatisation, démarrage auto, détection d'inactivité |
+| `src/WinClose/Agent.cs`           | Agent en arrière-plan : icône, actions récurrentes, déconnexion si inactif |
+| `src/WinClose/AutomationForm.cs`  | Fenêtre d'automatisation |
+| `src/WinClose/ModernControls.cs`  | Contrôles personnalisés : bouton, sélecteur, compteur, menu       |
+| `src/WinClose/Theme.cs`           | Couleurs, polices, icônes (Segoe Fluent Icons / MDL2), DWM        |
 | `docs/help/`         | Aide CHM (anglais) : sources, captures, `build.ps1` → `docs/WinClose.chm` (F1 dans l'appli) |
+| `tests/WinClose.Tests/` | Tests unitaires (xUnit), lancés avec `dotnet test` |
+
+## Licence
+
+[MIT](LICENSE) © 2026 Adam Skowroński

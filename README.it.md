@@ -1,8 +1,32 @@
 [English](README.md) | [Polski](README.pl.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Español](README.es.md) | **Italiano** | [Português](README.pt.md) | [Русский](README.ru.md) | [中文](README.zh.md) | [日本語](README.ja.md)
 
-# WinClose
+<p align="center">
+  <img src="docs/help/images/app-icon.png" width="96" height="96" alt="WinClose">
+</p>
 
-Una piccola app Windows Forms per pianificare l'arresto, il riavvio o la disconnessione **forzati** di Windows a un'ora stabilita o dopo un certo tempo.
+<h1 align="center">WinClose</h1>
+
+<p align="center">
+  Una piccola utility moderna per Windows che <b>forza</b> l'arresto, il riavvio, la disconnessione o la sospensione — a un'ora stabilita o dopo un certo tempo.<br>Finestra del conto alla rovescia, azioni periodiche, disconnessione per inattività, riga di comando, 10 lingue e un salvaschermo «pioggia digitale».
+</p>
+
+<p align="center">
+  <a href="https://github.com/askowron/WinClose/actions/workflows/release.yml"><img src="https://github.com/askowron/WinClose/actions/workflows/release.yml/badge.svg" alt="Release build"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white" alt="Windows 10 | 11">
+  <img src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white" alt=".NET 10">
+  <img src="https://img.shields.io/badge/languages-10-2ea44f" alt="10 languages">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-6c84ff" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/askowron/WinClose/releases/latest"><b>⬇️ Scarica</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/askowron/WinClose/releases">Tutte le versioni</a> &nbsp;·&nbsp;
+  <a href="docs/WinClose.chm">📖 Guida (CHM)</a>
+</p>
+
+<p align="center">
+  <img src="docs/help/images/main-window.png" width="300" alt="WinClose">
+</p>
 
 ## Funzionalità
 
@@ -16,7 +40,23 @@ Una piccola app Windows Forms per pianificare l'arresto, il riavvio o la disconn
 - **10 lingue:** English, Polski, Deutsch, Français, Español, Italiano, Português, Русский, 中文, 日本語.
 - Tema scuro, angoli arrotondati (Windows 11) e supporto per schermi ad alta risoluzione (DPI).
 
-> ⚠️ Le app aperte vengono chiuse **senza salvare** (`/f`).
+> ⚠️ Arresto, riavvio e disconnessione chiudono le app aperte **senza salvare** (`/f`). La sospensione le lascia aperte.
+
+## Screenshot
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/help/images/main-sleep.png" width="260" alt="Sospensione dopo un certo tempo"><br><sub>Sospensione dopo un certo tempo</sub></td>
+    <td align="center"><img src="docs/help/images/automation.png" width="300" alt="Automazione"><br><sub>Automazione</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/help/images/countdown.png" width="300" alt="Conto alla rovescia"><br><sub>Conto alla rovescia</sub></td>
+    <td align="center"><img src="docs/help/images/countdown-urgent.png" width="300" alt="Ultimo minuto"><br><sub>Ultimo minuto</sub></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><img src="docs/help/images/screensaver.png" width="640" alt="Salvaschermo «pioggia digitale»"><br><sub>Salvaschermo «pioggia digitale»</sub></td>
+  </tr>
+</table>
 
 ## Lingua
 
@@ -101,24 +141,29 @@ bin\Release\net10.0-windows\WinClose.exe
 oppure direttamente:
 
 ```sh
-dotnet run -c Release
+dotnet run --project src/WinClose -c Release
 ```
 
 ## Struttura del progetto
 
 | File                 | Contenuto                                                          |
 |----------------------|--------------------------------------------------------------------|
-| `Program.cs`         | Punto di ingresso, scelta della lingua                             |
-| `MainForm.cs`        | Finestra delle impostazioni: azione, modalità, ora, riepilogo, menu lingua |
-| `CountdownForm.cs`   | Finestra del conto alla rovescia nell'angolo dello schermo         |
-| `DigitalRain.cs`     | Salvaschermo a schermo intero «pioggia digitale» |
-| `ShutdownService.cs` | `PowerAction` e wrapper di `shutdown.exe`                          |
-| `Strings.cs`         | Testi dell'interfaccia in tutte le lingue                          |
-| `Settings.cs`        | Impostazioni salvate (registro)                                    |
-| `CommandLine.cs`     | Parametri della riga di comando |
-| `Automation.cs`      | Impostazioni di automazione, avvio automatico, rilevamento inattività |
-| `Agent.cs`           | Agente in background: icona, azioni periodiche, disconnessione per inattività |
-| `AutomationForm.cs`  | Finestra Automazione |
-| `ModernControls.cs`  | Controlli personalizzati: pulsante, selettore, contatore, menu     |
-| `Theme.cs`           | Colori, caratteri, icone (Segoe Fluent Icons / MDL2), DWM          |
+| `src/WinClose/Program.cs`         | Punto di ingresso, scelta della lingua                             |
+| `src/WinClose/MainForm.cs`        | Finestra delle impostazioni: azione, modalità, ora, riepilogo, menu lingua |
+| `src/WinClose/CountdownForm.cs`   | Finestra del conto alla rovescia nell'angolo dello schermo         |
+| `src/WinClose/DigitalRain.cs`     | Salvaschermo a schermo intero «pioggia digitale» |
+| `src/WinClose/ShutdownService.cs` | `PowerAction` e wrapper di `shutdown.exe`                          |
+| `src/WinClose/Strings.cs`         | Testi dell'interfaccia in tutte le lingue                          |
+| `src/WinClose/Settings.cs`        | Impostazioni salvate (registro)                                    |
+| `src/WinClose/CommandLine.cs`     | Parametri della riga di comando |
+| `src/WinClose/Automation.cs`      | Impostazioni di automazione, avvio automatico, rilevamento inattività |
+| `src/WinClose/Agent.cs`           | Agente in background: icona, azioni periodiche, disconnessione per inattività |
+| `src/WinClose/AutomationForm.cs`  | Finestra Automazione |
+| `src/WinClose/ModernControls.cs`  | Controlli personalizzati: pulsante, selettore, contatore, menu     |
+| `src/WinClose/Theme.cs`           | Colori, caratteri, icone (Segoe Fluent Icons / MDL2), DWM          |
 | `docs/help/`         | Guida CHM (inglese): sorgenti, screenshot, `build.ps1` → `docs/WinClose.chm` (F1 nell'app) |
+| `tests/WinClose.Tests/` | Test unitari (xUnit), eseguiti con `dotnet test` |
+
+## Licenza
+
+[MIT](LICENSE) © 2026 Adam Skowroński

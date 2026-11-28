@@ -1,10 +1,15 @@
 name: Release
 
 # Każde wypchnięcie na master = nowe wydanie v1.0.N (N = liczba dotychczasowych wydań, od 0).
-# Commit z [skip ci] w opisie nie tworzy wydania.
+# Commit z [skip ci] w opisie nie tworzy wydania; zmiany wyłącznie w dokumentacji (README, źródła pomocy,
+# szablony zgłoszeń) również nie – plik pomocy docs/WinClose.chm nie jest wykluczony.
 on:
   push:
     branches: [master]
+    paths-ignore:
+      - '**.md'
+      - 'docs/help/**'
+      - '.github/ISSUE_TEMPLATE/**'
   workflow_dispatch:
 
 permissions:
@@ -26,6 +31,10 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      - name: Test
+        shell: pwsh
+        run: dotnet test tests/WinClose.Tests -c Release
+
       - name: Version
         id: ver
         shell: pwsh
@@ -41,7 +50,7 @@ jobs:
         shell: pwsh
         run: |
           $v = '${{ steps.ver.outputs.version }}'
-          $common = @('WinClose.csproj', '-c', 'Release', '-r', 'win-x64',
+          $common = @('src/WinClose/WinClose.csproj', '-c', 'Release', '-r', 'win-x64',
                       '-p:PublishSingleFile=true', "-p:Version=$v", '-p:DebugType=none')
 
           # wymaga zainstalowanego .NET 10 Desktop Runtime – mały plik
@@ -65,7 +74,31 @@ jobs:
         run: |
           $v   = '${{ steps.ver.outputs.version }}'
           $tag = '${{ steps.ver.outputs.tag }}'
+
+          # Lista zmian: commity od poprzedniego wydania (temat + punkty „- …” z opisu)
+          [Console]::OutputEncoding = [Text.Encoding]::UTF8   # polskie znaki z git log
+          $prev  = git describe --tags --abbrev=0 2>$null
+          $range = if ($prev) { "$prev..$env:GITHUB_SHA" } else { $env:GITHUB_SHA }
+          $changes = foreach ($c in (git log $range --no-merges --pretty=format:'%H')) {
+            $subject = git log -1 --pretty=format:'%s' $c
+            if ($subject -match '\[skip ci\]') { continue }
+            "- **$subject**"
+            $item = $null
+            foreach ($line in (git log -1 --pretty=format:'%b' $c)) {
+              if ($line -match '^- (.+)') { if ($item) { "  - $item" }; $item = $Matches[1] }
+              elseif ($item -and $line -match '^\s+(\S.*)') { $item += ' ' + $Matches[1] }
+            }
+            if ($item) { "  - $item" }
+          }
+          $changesText = if ($changes) { $changes -join "`n" } else { '- Maintenance build' }
+
           $notes = @"
+          <p align="center"><img src="https://github.com/askowron/WinClose/raw/$env:GITHUB_SHA/docs/help/images/main-window.png" width="280" alt="WinClose"></p>
+
+          ## What's new
+
+          $changesText
+
           ## Downloads
 
           | File | Requirements |

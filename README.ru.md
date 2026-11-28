@@ -1,8 +1,32 @@
 [English](README.md) | [Polski](README.pl.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Español](README.es.md) | [Italiano](README.it.md) | [Português](README.pt.md) | **Русский** | [中文](README.zh.md) | [日本語](README.ja.md)
 
-# WinClose
+<p align="center">
+  <img src="docs/help/images/app-icon.png" width="96" height="96" alt="WinClose">
+</p>
 
-Небольшое приложение Windows Forms для **принудительного** выключения, перезагрузки или выхода из Windows в заданное время или через указанный промежуток.
+<h1 align="center">WinClose</h1>
+
+<p align="center">
+  Небольшая современная утилита для Windows, которая <b>принудительно</b> выключает, перезагружает компьютер, выполняет выход из системы или переводит его в сон — в заданное время или через указанный промежуток.<br>Окно обратного отсчёта, периодические действия, выход при бездействии, командная строка, 10 языков и заставка «цифровой дождь».
+</p>
+
+<p align="center">
+  <a href="https://github.com/askowron/WinClose/actions/workflows/release.yml"><img src="https://github.com/askowron/WinClose/actions/workflows/release.yml/badge.svg" alt="Release build"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white" alt="Windows 10 | 11">
+  <img src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white" alt=".NET 10">
+  <img src="https://img.shields.io/badge/languages-10-2ea44f" alt="10 languages">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-6c84ff" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/askowron/WinClose/releases/latest"><b>⬇️ Скачать</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/askowron/WinClose/releases">Все версии</a> &nbsp;·&nbsp;
+  <a href="docs/WinClose.chm">📖 Справка (CHM)</a>
+</p>
+
+<p align="center">
+  <img src="docs/help/images/main-window.png" width="300" alt="WinClose">
+</p>
 
 ## Возможности
 
@@ -16,7 +40,23 @@
 - **10 языков:** English, Polski, Deutsch, Français, Español, Italiano, Português, Русский, 中文, 日本語.
 - Тёмная тема, скруглённые углы (Windows 11) и поддержка высокого DPI.
 
-> ⚠️ Открытые приложения закрываются **без сохранения** (`/f`).
+> ⚠️ Выключение, перезагрузка и выход закрывают открытые приложения **без сохранения** (`/f`). В спящем режиме они остаются открытыми.
+
+## Скриншоты
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/help/images/main-sleep.png" width="260" alt="Сон через заданное время"><br><sub>Сон через заданное время</sub></td>
+    <td align="center"><img src="docs/help/images/automation.png" width="300" alt="Автоматизация"><br><sub>Автоматизация</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/help/images/countdown.png" width="300" alt="Обратный отсчёт"><br><sub>Обратный отсчёт</sub></td>
+    <td align="center"><img src="docs/help/images/countdown-urgent.png" width="300" alt="Последняя минута"><br><sub>Последняя минута</sub></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><img src="docs/help/images/screensaver.png" width="640" alt="Заставка «цифровой дождь»"><br><sub>Заставка «цифровой дождь»</sub></td>
+  </tr>
+</table>
 
 ## Язык
 
@@ -101,24 +141,29 @@ bin\Release\net10.0-windows\WinClose.exe
 или сразу:
 
 ```sh
-dotnet run -c Release
+dotnet run --project src/WinClose -c Release
 ```
 
 ## Структура проекта
 
 | Файл                 | Содержимое                                                        |
 |----------------------|-------------------------------------------------------------------|
-| `Program.cs`         | Точка входа, выбор языка                                          |
-| `MainForm.cs`        | Окно настроек: действие, режим, время, сводка, меню языка         |
-| `CountdownForm.cs`   | Окно обратного отсчёта в углу экрана                              |
-| `DigitalRain.cs`     | Полноэкранная заставка «цифровой дождь» |
-| `ShutdownService.cs` | `PowerAction` и обёртка над `shutdown.exe`                        |
-| `Strings.cs`         | Тексты интерфейса на всех языках                                  |
-| `Settings.cs`        | Сохранённые настройки (реестр)                                    |
-| `CommandLine.cs`     | Параметры командной строки |
-| `Automation.cs`      | Настройки автоматизации, автозапуск, определение бездействия |
-| `Agent.cs`           | Фоновый агент: значок, периодические действия, выход при бездействии |
-| `AutomationForm.cs`  | Окно автоматизации |
-| `ModernControls.cs`  | Собственные элементы: кнопка, переключатель, счётчик, тёмное меню |
-| `Theme.cs`           | Цвета, шрифты, значки (Segoe Fluent Icons / MDL2), DWM            |
+| `src/WinClose/Program.cs`         | Точка входа, выбор языка                                          |
+| `src/WinClose/MainForm.cs`        | Окно настроек: действие, режим, время, сводка, меню языка         |
+| `src/WinClose/CountdownForm.cs`   | Окно обратного отсчёта в углу экрана                              |
+| `src/WinClose/DigitalRain.cs`     | Полноэкранная заставка «цифровой дождь» |
+| `src/WinClose/ShutdownService.cs` | `PowerAction` и обёртка над `shutdown.exe`                        |
+| `src/WinClose/Strings.cs`         | Тексты интерфейса на всех языках                                  |
+| `src/WinClose/Settings.cs`        | Сохранённые настройки (реестр)                                    |
+| `src/WinClose/CommandLine.cs`     | Параметры командной строки |
+| `src/WinClose/Automation.cs`      | Настройки автоматизации, автозапуск, определение бездействия |
+| `src/WinClose/Agent.cs`           | Фоновый агент: значок, периодические действия, выход при бездействии |
+| `src/WinClose/AutomationForm.cs`  | Окно автоматизации |
+| `src/WinClose/ModernControls.cs`  | Собственные элементы: кнопка, переключатель, счётчик, тёмное меню |
+| `src/WinClose/Theme.cs`           | Цвета, шрифты, значки (Segoe Fluent Icons / MDL2), DWM            |
 | `docs/help/`         | Справка CHM (на английском): исходники, скриншоты, `build.ps1` → `docs/WinClose.chm` (F1 в приложении) |
+| `tests/WinClose.Tests/` | Модульные тесты (xUnit), запуск: `dotnet test` |
+
+## Лицензия
+
+[MIT](LICENSE) © 2026 Adam Skowroński

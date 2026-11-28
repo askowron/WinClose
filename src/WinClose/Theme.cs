@@ -79,18 +79,24 @@ internal static class Theme
 
     public static Icon CreateAppIcon()
     {
-        using var bmp = new Bitmap(64, 64);
-        using (var g = Graphics.FromImage(bmp))
-        {
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-            using var bg = new SolidBrush(Accent);
-            g.FillEllipse(bg, 2, 2, 60, 60);
-            using var f = new Font(FamIcon, 30, GraphicsUnit.Pixel);
-            using var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-            g.DrawString(GlyphPower, f, Brushes.White, new RectangleF(0, 2, 64, 64), sf);
-        }
+        using var bmp = RenderAppIcon(64);
         return System.Drawing.Icon.FromHandle(bmp.GetHicon());
+    }
+
+    /// <summary>Ikona aplikacji (kółko w kolorze akcentu z symbolem zasilania) w zadanym rozmiarze.</summary>
+    public static Bitmap RenderAppIcon(int size)
+    {
+        var bmp = new Bitmap(size, size);
+        float k = size / 64f;
+        using var g = Graphics.FromImage(bmp);
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+        using var bg = new SolidBrush(Accent);
+        g.FillEllipse(bg, 2 * k, 2 * k, 60 * k, 60 * k);
+        using var f = new Font(FamIcon, 30 * k, GraphicsUnit.Pixel);
+        using var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
+        g.DrawString(GlyphPower, f, Brushes.White, new RectangleF(0, 2 * k, size, size), sf);
+        return bmp;
     }
 
     // ── DWM (Windows 11) ────────────────────────────────────

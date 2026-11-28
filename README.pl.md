@@ -1,8 +1,32 @@
 [English](README.md) | **Polski** | [Deutsch](README.de.md) | [Français](README.fr.md) | [Español](README.es.md) | [Italiano](README.it.md) | [Português](README.pt.md) | [Русский](README.ru.md) | [中文](README.zh.md) | [日本語](README.ja.md)
 
-# WinClose
+<p align="center">
+  <img src="docs/help/images/app-icon.png" width="96" height="96" alt="WinClose">
+</p>
 
-Mała aplikacja Windows Forms do planowania **wymuszonego** wyłączenia, ponownego uruchomienia lub wylogowania z Windows o zadanej godzinie albo po określonym czasie.
+<h1 align="center">WinClose</h1>
+
+<p align="center">
+  Mała, nowoczesna aplikacja dla Windows, która <b>wymusza</b> wyłączenie, restart, wylogowanie albo uśpienie — o zadanej godzinie lub po określonym czasie.<br>Okno odliczania, akcje cykliczne, wylogowanie po bezczynności, wiersz poleceń, 10 języków i wygaszacz „cyfrowy deszcz”.
+</p>
+
+<p align="center">
+  <a href="https://github.com/askowron/WinClose/actions/workflows/release.yml"><img src="https://github.com/askowron/WinClose/actions/workflows/release.yml/badge.svg" alt="Release build"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white" alt="Windows 10 | 11">
+  <img src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white" alt=".NET 10">
+  <img src="https://img.shields.io/badge/languages-10-2ea44f" alt="10 languages">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-6c84ff" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/askowron/WinClose/releases/latest"><b>⬇️ Pobierz</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/askowron/WinClose/releases">Wszystkie wydania</a> &nbsp;·&nbsp;
+  <a href="docs/WinClose.chm">📖 Pomoc (CHM)</a>
+</p>
+
+<p align="center">
+  <img src="docs/help/images/main-window.png" width="300" alt="WinClose">
+</p>
 
 ## Funkcje
 
@@ -16,7 +40,23 @@ Mała aplikacja Windows Forms do planowania **wymuszonego** wyłączenia, ponown
 - **10 języków:** English, Polski, Deutsch, Français, Español, Italiano, Português, Русский, 中文, 日本語.
 - Ciemny motyw, zaokrąglone rogi (Windows 11) i obsługa wysokiego DPI.
 
-> ⚠️ Otwarte aplikacje są zamykane **bez zapisywania** (`/f`).
+> ⚠️ Wyłączenie, restart i wylogowanie zamykają otwarte aplikacje **bez zapisywania** (`/f`). Uśpienie pozostawia je otwarte.
+
+## Zrzuty ekranu
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/help/images/main-sleep.png" width="260" alt="Uśpienie po określonym czasie"><br><sub>Uśpienie po określonym czasie</sub></td>
+    <td align="center"><img src="docs/help/images/automation.png" width="300" alt="Automatyzacja"><br><sub>Automatyzacja</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/help/images/countdown.png" width="300" alt="Odliczanie"><br><sub>Odliczanie</sub></td>
+    <td align="center"><img src="docs/help/images/countdown-urgent.png" width="300" alt="Ostatnia minuta"><br><sub>Ostatnia minuta</sub></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><img src="docs/help/images/screensaver.png" width="640" alt="Wygaszacz „cyfrowy deszcz”"><br><sub>Wygaszacz „cyfrowy deszcz”</sub></td>
+  </tr>
+</table>
 
 ## Język
 
@@ -101,24 +141,29 @@ bin\Release\net10.0-windows\WinClose.exe
 albo bezpośrednio:
 
 ```sh
-dotnet run -c Release
+dotnet run --project src/WinClose -c Release
 ```
 
 ## Struktura
 
 | Plik                 | Zawartość                                                        |
 |----------------------|------------------------------------------------------------------|
-| `Program.cs`         | Punkt wejścia, wybór języka                                      |
-| `MainForm.cs`        | Okno ustawień: akcja, tryb, czas, podsumowanie, menu języka      |
-| `CountdownForm.cs`   | Okno odliczania w rogu ekranu                                    |
-| `DigitalRain.cs`     | Pełnoekranowy wygaszacz „cyfrowy deszcz” |
-| `ShutdownService.cs` | `PowerAction` i wrapper na `shutdown.exe`                        |
-| `Strings.cs`         | Teksty interfejsu we wszystkich językach                         |
-| `Settings.cs`        | Zapisywane ustawienia (rejestr)                                  |
-| `CommandLine.cs`     | Parametry wiersza poleceń |
-| `Automation.cs`      | Ustawienia automatyzacji, autostart, wykrywanie bezczynności |
-| `Agent.cs`           | Agent w tle: ikona w zasobniku, akcje cykliczne, wylogowanie po bezczynności |
-| `AutomationForm.cs`  | Okno automatyzacji |
-| `ModernControls.cs`  | Własne kontrolki: przycisk, przełącznik, pokrętło, ciemne menu   |
-| `Theme.cs`           | Kolory, czcionki, ikony (Segoe Fluent Icons / MDL2), DWM         |
+| `src/WinClose/Program.cs`         | Punkt wejścia, wybór języka                                      |
+| `src/WinClose/MainForm.cs`        | Okno ustawień: akcja, tryb, czas, podsumowanie, menu języka      |
+| `src/WinClose/CountdownForm.cs`   | Okno odliczania w rogu ekranu                                    |
+| `src/WinClose/DigitalRain.cs`     | Pełnoekranowy wygaszacz „cyfrowy deszcz” |
+| `src/WinClose/ShutdownService.cs` | `PowerAction` i wrapper na `shutdown.exe`                        |
+| `src/WinClose/Strings.cs`         | Teksty interfejsu we wszystkich językach                         |
+| `src/WinClose/Settings.cs`        | Zapisywane ustawienia (rejestr)                                  |
+| `src/WinClose/CommandLine.cs`     | Parametry wiersza poleceń |
+| `src/WinClose/Automation.cs`      | Ustawienia automatyzacji, autostart, wykrywanie bezczynności |
+| `src/WinClose/Agent.cs`           | Agent w tle: ikona w zasobniku, akcje cykliczne, wylogowanie po bezczynności |
+| `src/WinClose/AutomationForm.cs`  | Okno automatyzacji |
+| `src/WinClose/ModernControls.cs`  | Własne kontrolki: przycisk, przełącznik, pokrętło, ciemne menu   |
+| `src/WinClose/Theme.cs`           | Kolory, czcionki, ikony (Segoe Fluent Icons / MDL2), DWM         |
 | `docs/help/`         | Pomoc CHM (po angielsku): źródła, zrzuty, `build.ps1` → `docs/WinClose.chm` (F1 w aplikacji) |
+| `tests/WinClose.Tests/` | Testy jednostkowe (xUnit), uruchamiane przez `dotnet test` |
+
+## Licencja
+
+[MIT](LICENSE) © 2026 Adam Skowroński

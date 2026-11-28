@@ -18,9 +18,9 @@ $help = $PSScriptRoot
 $repo = Resolve-Path (Join-Path $help '..\..')
 
 if ($Screenshots) {
-    dotnet build (Join-Path $repo 'WinClose.csproj') -c Debug -v q -nologo
+    dotnet build (Join-Path $repo 'src\WinClose\WinClose.csproj') -c Debug -v q -nologo
     if ($LASTEXITCODE -ne 0) { throw 'Debug build failed.' }
-    $exe = Join-Path $repo 'bin\Debug\net10.0-windows\WinClose.exe'
+    $exe = Join-Path $repo 'src\WinClose\bin\Debug\net10.0-windows\WinClose.exe'
     Start-Process $exe -ArgumentList '--doc-screenshots', "`"$(Join-Path $help 'images')`"" -Wait
 }
 

@@ -1,8 +1,32 @@
 [English](README.md) | [Polski](README.pl.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Español](README.es.md) | [Italiano](README.it.md) | [Português](README.pt.md) | [Русский](README.ru.md) | [中文](README.zh.md) | **日本語**
 
-# WinClose
+<p align="center">
+  <img src="docs/help/images/app-icon.png" width="96" height="96" alt="WinClose">
+</p>
 
-指定した時刻、または一定時間後に Windows を**強制的に**シャットダウン・再起動・サインアウトする小さな Windows Forms アプリです。
+<h1 align="center">WinClose</h1>
+
+<p align="center">
+  指定した時刻または一定時間後に、Windows を<b>強制的に</b>シャットダウン・再起動・サインアウト・スリープする、小さくモダンなツールです。<br>カウントダウン ウィンドウ、定期的な操作、無操作時のサインアウト、コマンドライン、10 言語、デジタルレイン画面。
+</p>
+
+<p align="center">
+  <a href="https://github.com/askowron/WinClose/actions/workflows/release.yml"><img src="https://github.com/askowron/WinClose/actions/workflows/release.yml/badge.svg" alt="Release build"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white" alt="Windows 10 | 11">
+  <img src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white" alt=".NET 10">
+  <img src="https://img.shields.io/badge/languages-10-2ea44f" alt="10 languages">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-6c84ff" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/askowron/WinClose/releases/latest"><b>⬇️ ダウンロード</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/askowron/WinClose/releases">すべてのリリース</a> &nbsp;·&nbsp;
+  <a href="docs/WinClose.chm">📖 ヘルプ (CHM)</a>
+</p>
+
+<p align="center">
+  <img src="docs/help/images/main-window.png" width="300" alt="WinClose">
+</p>
 
 ## 機能
 
@@ -16,7 +40,23 @@
 - **10 言語:** English、Polski、Deutsch、Français、Español、Italiano、Português、Русский、中文、日本語。
 - ダーク テーマ、角丸（Windows 11）、高 DPI 対応。
 
-> ⚠️ 開いているアプリは**保存されずに**閉じられます（`/f`）。
+> ⚠️ シャットダウン・再起動・サインアウトでは、開いているアプリは**保存されずに**閉じられます（`/f`）。スリープではそのまま残ります。
+
+## スクリーンショット
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/help/images/main-sleep.png" width="260" alt="一定時間後にスリープ"><br><sub>一定時間後にスリープ</sub></td>
+    <td align="center"><img src="docs/help/images/automation.png" width="300" alt="自動化"><br><sub>自動化</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/help/images/countdown.png" width="300" alt="カウントダウン"><br><sub>カウントダウン</sub></td>
+    <td align="center"><img src="docs/help/images/countdown-urgent.png" width="300" alt="最後の 1 分"><br><sub>最後の 1 分</sub></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><img src="docs/help/images/screensaver.png" width="640" alt="デジタルレイン画面"><br><sub>デジタルレイン画面</sub></td>
+  </tr>
+</table>
 
 ## 言語
 
@@ -101,24 +141,29 @@ bin\Release\net10.0-windows\WinClose.exe
 または直接:
 
 ```sh
-dotnet run -c Release
+dotnet run --project src/WinClose -c Release
 ```
 
 ## プロジェクト構成
 
 | ファイル             | 内容                                                       |
 |----------------------|------------------------------------------------------------|
-| `Program.cs`         | エントリ ポイント、言語の選択                              |
-| `MainForm.cs`        | 設定ウィンドウ: 操作、モード、時間、概要、言語メニュー     |
-| `CountdownForm.cs`   | 画面隅のカウントダウン ウィンドウ                          |
-| `DigitalRain.cs`     | 全画面のデジタルレイン スクリーンセーバー |
-| `ShutdownService.cs` | `PowerAction` と `shutdown.exe` のラッパー                 |
-| `Strings.cs`         | 全言語の UI テキスト                                       |
-| `Settings.cs`        | 保存された設定（レジストリ）                               |
-| `CommandLine.cs`     | コマンド ライン パラメーター |
-| `Automation.cs`      | 自動化の設定、スタートアップ、無操作の検出 |
-| `Agent.cs`           | バックグラウンド エージェント: トレイ アイコン、定期操作、無操作時のサインアウト |
-| `AutomationForm.cs`  | 自動化ウィンドウ |
-| `ModernControls.cs`  | 独自コントロール: ボタン、セグメント スイッチ、スピナー、ダーク メニュー |
-| `Theme.cs`           | 色、フォント、アイコン（Segoe Fluent Icons / MDL2）、DWM   |
+| `src/WinClose/Program.cs`         | エントリ ポイント、言語の選択                              |
+| `src/WinClose/MainForm.cs`        | 設定ウィンドウ: 操作、モード、時間、概要、言語メニュー     |
+| `src/WinClose/CountdownForm.cs`   | 画面隅のカウントダウン ウィンドウ                          |
+| `src/WinClose/DigitalRain.cs`     | 全画面のデジタルレイン スクリーンセーバー |
+| `src/WinClose/ShutdownService.cs` | `PowerAction` と `shutdown.exe` のラッパー                 |
+| `src/WinClose/Strings.cs`         | 全言語の UI テキスト                                       |
+| `src/WinClose/Settings.cs`        | 保存された設定（レジストリ）                               |
+| `src/WinClose/CommandLine.cs`     | コマンド ライン パラメーター |
+| `src/WinClose/Automation.cs`      | 自動化の設定、スタートアップ、無操作の検出 |
+| `src/WinClose/Agent.cs`           | バックグラウンド エージェント: トレイ アイコン、定期操作、無操作時のサインアウト |
+| `src/WinClose/AutomationForm.cs`  | 自動化ウィンドウ |
+| `src/WinClose/ModernControls.cs`  | 独自コントロール: ボタン、セグメント スイッチ、スピナー、ダーク メニュー |
+| `src/WinClose/Theme.cs`           | 色、フォント、アイコン（Segoe Fluent Icons / MDL2）、DWM   |
 | `docs/help/`         | CHM ヘルプ（英語）: ソース、スクリーンショット、`build.ps1` → `docs/WinClose.chm`（アプリで F1） |
+| `tests/WinClose.Tests/` | 単体テスト（xUnit）、`dotnet test` で実行 |
+
+## ライセンス
+
+[MIT](LICENSE) © 2026 Adam Skowroński

@@ -18,8 +18,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="WinClose.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Pomoc CHM (budowana przez docs/help/build.ps1) – kopiowana obok exe, jeśli istnieje -->
-    <None Include="docs\WinClose.chm" Condition="Exists('docs\WinClose.chm')" Link="WinClose.chm" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\docs\WinClose.chm" Condition="Exists('..\..\docs\WinClose.chm')" Link="WinClose.chm" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

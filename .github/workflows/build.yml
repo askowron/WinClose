@@ -17,7 +17,10 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Build (Release)
-        run: dotnet build WinClose.csproj -c Release
+        run: dotnet build src/WinClose/WinClose.csproj -c Release
 
       - name: Build (Debug)
-        run: dotnet build WinClose.csproj -c Debug
+        run: dotnet build src/WinClose/WinClose.csproj -c Debug
+
+      - name: Test
+        run: dotnet test tests/WinClose.Tests -c Release

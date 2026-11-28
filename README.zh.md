@@ -1,8 +1,32 @@
 [English](README.md) | [Polski](README.pl.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Español](README.es.md) | [Italiano](README.it.md) | [Português](README.pt.md) | [Русский](README.ru.md) | **中文** | [日本語](README.ja.md)
 
-# WinClose
+<p align="center">
+  <img src="docs/help/images/app-icon.png" width="96" height="96" alt="WinClose">
+</p>
 
-一个小巧的 Windows Forms 应用，可在指定时间或一段时间后**强制**关机、重启或注销 Windows。
+<h1 align="center">WinClose</h1>
+
+<p align="center">
+  一个小巧现代的 Windows 工具，可在指定时间或一段时间后<b>强制</b>关机、重启、注销或睡眠。<br>倒计时窗口、定期操作、空闲时注销、命令行、10 种语言以及“数字雨”屏幕保护。
+</p>
+
+<p align="center">
+  <a href="https://github.com/askowron/WinClose/actions/workflows/release.yml"><img src="https://github.com/askowron/WinClose/actions/workflows/release.yml/badge.svg" alt="Release build"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white" alt="Windows 10 | 11">
+  <img src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white" alt=".NET 10">
+  <img src="https://img.shields.io/badge/languages-10-2ea44f" alt="10 languages">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-6c84ff" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/askowron/WinClose/releases/latest"><b>⬇️ 下载</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/askowron/WinClose/releases">所有版本</a> &nbsp;·&nbsp;
+  <a href="docs/WinClose.chm">📖 帮助 (CHM)</a>
+</p>
+
+<p align="center">
+  <img src="docs/help/images/main-window.png" width="300" alt="WinClose">
+</p>
 
 ## 功能
 
@@ -16,7 +40,23 @@
 - **10 种语言：**English、Polski、Deutsch、Français、Español、Italiano、Português、Русский、中文、日本語。
 - 深色主题、圆角（Windows 11）以及高 DPI 支持。
 
-> ⚠️ 打开的应用会被关闭且**不保存**（`/f`）。
+> ⚠️ 关机、重启和注销会关闭打开的应用且**不保存**（`/f`）。睡眠时应用保持打开。
+
+## 屏幕截图
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/help/images/main-sleep.png" width="260" alt="延迟后睡眠"><br><sub>延迟后睡眠</sub></td>
+    <td align="center"><img src="docs/help/images/automation.png" width="300" alt="自动化"><br><sub>自动化</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/help/images/countdown.png" width="300" alt="倒计时"><br><sub>倒计时</sub></td>
+    <td align="center"><img src="docs/help/images/countdown-urgent.png" width="300" alt="最后一分钟"><br><sub>最后一分钟</sub></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><img src="docs/help/images/screensaver.png" width="640" alt="“数字雨”屏幕保护"><br><sub>“数字雨”屏幕保护</sub></td>
+  </tr>
+</table>
 
 ## 语言
 
@@ -101,24 +141,29 @@ bin\Release\net10.0-windows\WinClose.exe
 或直接运行：
 
 ```sh
-dotnet run -c Release
+dotnet run --project src/WinClose -c Release
 ```
 
 ## 项目结构
 
 | 文件                 | 内容                                                  |
 |----------------------|-------------------------------------------------------|
-| `Program.cs`         | 入口点，语言选择                                      |
-| `MainForm.cs`        | 设置窗口：操作、模式、时间、摘要、语言菜单            |
-| `CountdownForm.cs`   | 屏幕角落的倒计时窗口                                  |
-| `DigitalRain.cs`     | 全屏“数字雨”屏幕保护 |
-| `ShutdownService.cs` | `PowerAction` 及 `shutdown.exe` 封装                  |
-| `Strings.cs`         | 所有语言的界面文本                                    |
-| `Settings.cs`        | 保存的设置（注册表）                                  |
-| `CommandLine.cs`     | 命令行参数 |
-| `Automation.cs`      | 自动化设置、自启动、空闲检测 |
-| `Agent.cs`           | 后台代理：托盘图标、定期操作、空闲注销 |
-| `AutomationForm.cs`  | 自动化窗口 |
-| `ModernControls.cs`  | 自定义控件：按钮、分段开关、数字框、深色菜单          |
-| `Theme.cs`           | 颜色、字体、图标（Segoe Fluent Icons / MDL2）、DWM    |
+| `src/WinClose/Program.cs`         | 入口点，语言选择                                      |
+| `src/WinClose/MainForm.cs`        | 设置窗口：操作、模式、时间、摘要、语言菜单            |
+| `src/WinClose/CountdownForm.cs`   | 屏幕角落的倒计时窗口                                  |
+| `src/WinClose/DigitalRain.cs`     | 全屏“数字雨”屏幕保护 |
+| `src/WinClose/ShutdownService.cs` | `PowerAction` 及 `shutdown.exe` 封装                  |
+| `src/WinClose/Strings.cs`         | 所有语言的界面文本                                    |
+| `src/WinClose/Settings.cs`        | 保存的设置（注册表）                                  |
+| `src/WinClose/CommandLine.cs`     | 命令行参数 |
+| `src/WinClose/Automation.cs`      | 自动化设置、自启动、空闲检测 |
+| `src/WinClose/Agent.cs`           | 后台代理：托盘图标、定期操作、空闲注销 |
+| `src/WinClose/AutomationForm.cs`  | 自动化窗口 |
+| `src/WinClose/ModernControls.cs`  | 自定义控件：按钮、分段开关、数字框、深色菜单          |
+| `src/WinClose/Theme.cs`           | 颜色、字体、图标（Segoe Fluent Icons / MDL2）、DWM    |
 | `docs/help/`         | CHM 帮助（英文）：源文件、截图、`build.ps1` → `docs/WinClose.chm`（应用中按 F1） |
+| `tests/WinClose.Tests/` | 单元测试（xUnit），运行 `dotnet test` |
+
+## 许可证
+
+[MIT](LICENSE) © 2026 Adam Skowroński
