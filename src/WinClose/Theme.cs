@@ -38,6 +38,7 @@ internal static class Theme
     public const string GlyphSleep    = ""; // QuietHours (księżyc)
     public const string GlyphClose    = "\uE8BB"; // ChromeClose
     public const string GlyphScreen   = "";
+    public const string GlyphPhone    = "\uE8EA"; // CellPhone
 
     // ── Czcionki ────────────────────────────────────────────
     private static readonly HashSet<string> Installed =

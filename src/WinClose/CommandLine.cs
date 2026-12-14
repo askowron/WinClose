@@ -17,6 +17,22 @@ internal sealed class CliOptions
     public bool Background { get; set; }
     public bool Automation { get; set; }
 
+    // ── Zdalne sterowanie / usługa ──
+    public bool Service { get; set; }           // uruchom hosta jako usługę Windows (SCM)
+    public bool RemoteForeground { get; set; }  // uruchom hosta w pierwszym planie (testy)
+    public bool InstallService { get; set; }
+    public bool UninstallService { get; set; }
+    public bool StartService { get; set; }
+    public bool StopService { get; set; }
+    public bool PairingCode { get; set; }       // wypisz ładunek kodu QR (JSON)
+    public bool RotateToken { get; set; }
+    public bool RelayOff { get; set; }
+    public string? RelayProjectId { get; set; }
+    public string? RelayApiKey { get; set; }
+
+    /// <summary>Konfiguracja relay podana (--relay) – wymaga obu wartości.</summary>
+    public bool RelayConfigured => RelayProjectId is not null && RelayApiKey is not null;
+
     /// <summary>Podano akcję i czas → planuj od razu, bez okna ustawień.</summary>
     public bool IsComplete => Action is not null && (At is not null || In is not null);
 
@@ -63,6 +79,21 @@ internal static partial class CommandLine
           --background            run the automation agent in the notification area
                                   (started automatically with Windows when automation is on)
           --help | -h | /?        show this help
+
+        Remote control (Windows service + WinCloseRemote phone app):
+          --install-service       install the WinCloseRemote service and start it (admin)
+          --uninstall-service     stop and remove the service (admin)
+          --start-service         start the service (admin)
+          --stop-service          stop the service (admin)
+          --remote-service        run the remote host as a service (used by SCM; runs in
+                                  the foreground when started manually)
+          --remote-host           run the remote host in the foreground (testing, no service)
+          --pairing-code          print the QR pairing payload (JSON) for WinCloseRemote
+          --rotate-token          generate a new pairing token (admin when the service exists)
+          --relay <projectId> <apiKey>
+                                  enable the Firebase/Firestore cloud relay (admin); the
+                                  phone then works outside your LAN and execution is immediate
+          --relay-off             disable the cloud relay (admin)
 
         With both an action and a time the countdown starts immediately.
         With only one of them the settings window opens pre-filled.
@@ -112,6 +143,51 @@ internal static partial class CommandLine
                 case "--background":
                     o.Background = true;
                     break;
+
+                case "--service" or "--remote-service":
+                    o.Service = true;
+                    break;
+
+                case "--remote-host":
+                    o.RemoteForeground = true;
+                    break;
+
+                case "--install-service":
+                    o.InstallService = true;
+                    break;
+
+                case "--uninstall-service":
+                    o.UninstallService = true;
+                    break;
+
+                case "--start-service":
+                    o.StartService = true;
+                    break;
+
+                case "--stop-service":
+                    o.StopService = true;
+                    break;
+
+                case "--pairing-code":
+                    o.PairingCode = true;
+                    break;
+
+                case "--rotate-token" or "--new-pairing-token":
+                    o.RotateToken = true;
+                    break;
+
+                case "--relay-off":
+                    o.RelayOff = true;
+                    break;
+
+                case "--relay":
+                {
+                    o.RelayProjectId = Value();
+                    o.RelayApiKey = Value();
+                    if (o.RelayProjectId is null || o.RelayApiKey is null)
+                        return Fail(out error, "--relay requires <projectId> and <apiKey>.");
+                    break;
+                }
 
                 case "--automation":
                     o.Automation = true;
@@ -170,6 +246,14 @@ internal static partial class CommandLine
             return Fail(out error, $"--no-window cannot be used with {appAction.ToString().ToLowerInvariant()}: WinClose must keep running to perform it.");
         if (o.NoWindow && !o.IsComplete && !o.Cancel && !o.Help)
             return Fail(out error, "--no-window requires an action and a time.");
+
+        int serviceOps = (o.Service ? 1 : 0) + (o.RemoteForeground ? 1 : 0) +
+                         (o.InstallService ? 1 : 0) + (o.UninstallService ? 1 : 0) +
+                         (o.StartService ? 1 : 0) + (o.StopService ? 1 : 0) +
+                         (o.PairingCode ? 1 : 0) + (o.RotateToken ? 1 : 0) +
+                         (o.RelayConfigured ? 1 : 0) + (o.RelayOff ? 1 : 0);
+        if (serviceOps > 1)
+            return Fail(out error, "Only one service / remote operation can be given at a time.");
 
         return o;
     }

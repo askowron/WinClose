@@ -42,6 +42,22 @@ internal static class Program
         // Język: --lang (tylko na to uruchomienie) > zapisany wybór > język systemu.
         L.Use(o.Lang ?? Settings.Language);
 
+        // ── Zdalne sterowanie / usługa ──
+        if (o.Service) return RemoteServiceHost.Run();
+        if (o.RemoteForeground) return RemoteServiceHost.RunForeground();
+        if (o.InstallService) return InstallService();
+        if (o.UninstallService) return ServiceOp("--uninstall-service", ServiceManager.Uninstall);
+        if (o.StartService) return ServiceOp("--start-service", ServiceManager.Start);
+        if (o.StopService) return ServiceOp("--stop-service", ServiceManager.Stop);
+        if (o.RotateToken) return RotateToken();
+        if (o.RelayConfigured) return ConfigureRelay(o);
+        if (o.RelayOff) return ClearRelay();
+        if (o.PairingCode)
+        {
+            CommandLine.Print(RemoteConfig.BuildPayloadForThisComputer(), consoleOnly: true);
+            return ExitOk;
+        }
+
         if (o.Background)
         {
             Agent.Run();
@@ -92,4 +108,90 @@ internal static class Program
         Application.Run(main);
         return ExitOk;
     }
+
+    // ── Operacje usługi (wymagają administratora – w razie potrzeby ponowne uruchomienie przez UAC) ──
+
+    private static int InstallService()
+    {
+        if (ElevateIfNeeded("--install-service")) return ExitOk;
+        try { RemoteConfig.GetOrCreateMachineToken(); }
+        catch (Exception ex)
+        {
+            CommandLine.Print($"Could not create the pairing token: {ex.Message}", isError: true);
+            return ExitShutdownError;
+        }
+        var (ok, message) = ServiceManager.Install(Environment.ProcessPath!);
+        CommandLine.Print(message, isError: !ok, consoleOnly: ok);
+        return ok ? ExitOk : ExitShutdownError;
+    }
+
+    private static int ServiceOp(string elevatedArgs, Func<(bool Ok, string Message)> op)
+    {
+        if (ElevateIfNeeded(elevatedArgs)) return ExitOk;
+        var (ok, message) = op();
+        CommandLine.Print(message, isError: !ok, consoleOnly: ok);
+        return ok ? ExitOk : ExitShutdownError;
+    }
+
+    private static int RotateToken()
+    {
+        bool serviceExists = ServiceManager.QueryState() != ServiceStateKind.NotInstalled;
+        if (serviceExists && ElevateIfNeeded("--rotate-token")) return ExitOk;
+
+        try
+        {
+            string token = serviceExists
+                ? RemoteConfig.RotateMachineToken()
+                : RemoteConfig.RotateUserToken();
+            if (serviceExists) ServiceManager.RestartIfRunning();
+            string payload = RemoteConfig.BuildPayload(RemoteConfig.ComputerName, RemoteConfig.GetLanIp(),
+                RemoteConfig.Port, token, RemoteConfig.Relay);
+            CommandLine.Print(payload, consoleOnly: true);
+            return ExitOk;
+        }
+        catch (Exception ex)
+        {
+            CommandLine.Print($"Could not rotate the token: {ex.Message}", isError: true);
+            return ExitShutdownError;
+        }
+    }
+
+    private static int ConfigureRelay(CliOptions o)
+    {
+        string args = $"--relay \"{o.RelayProjectId}\" \"{o.RelayApiKey}\"";
+        if (ElevateIfNeeded(args)) return ExitOk;
+        try
+        {
+            var relay = RemoteConfig.SaveRelay(o.RelayProjectId!, o.RelayApiKey!);
+            ServiceManager.RestartIfRunning();
+            string payload = RemoteConfig.BuildPayloadForThisComputer();
+            CommandLine.Print($"Cloud relay enabled (computerId {relay.ComputerId}).\n{payload}", consoleOnly: true);
+            return ExitOk;
+        }
+        catch (Exception ex)
+        {
+            CommandLine.Print($"Could not configure the relay: {ex.Message}", isError: true);
+            return ExitShutdownError;
+        }
+    }
+
+    private static int ClearRelay()
+    {
+        if (ElevateIfNeeded("--relay-off")) return ExitOk;
+        try
+        {
+            RemoteConfig.ClearRelay();
+            ServiceManager.RestartIfRunning();
+            CommandLine.Print("Cloud relay disabled.", consoleOnly: true);
+            return ExitOk;
+        }
+        catch (Exception ex)
+        {
+            CommandLine.Print($"Could not disable the relay: {ex.Message}", isError: true);
+            return ExitShutdownError;
+        }
+    }
+
+    /// <summary>True, gdy bieżący proces nie ma uprawnień i uruchomiono go podwyższonego (UAC).</summary>
+    private static bool ElevateIfNeeded(string arguments) => ServiceManager.ElevateIfNeeded(arguments);
 }

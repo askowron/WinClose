@@ -76,6 +76,26 @@ internal sealed class Lang
     public required string SleepNote { get; init; }   // zamiast ostrzeżenia w oknie głównym
     public required string SleepStatus { get; init; } // stan w oknie odliczania
 
+    // ── Zdalne sterowanie (usługa + WinCloseRemote) ──
+    public required string Remote { get; init; }
+    public required string RemoteSub { get; init; }
+    public required string SvcNotInstalled { get; init; }
+    public required string SvcStopped { get; init; }
+    public required string SvcRunning { get; init; }
+    public required string SvcUnknown { get; init; }
+    public required string InstallService { get; init; }
+    public required string UninstallService { get; init; }
+    public required string StartService { get; init; }
+    public required string StopService { get; init; }
+    public required string PairHint { get; init; }
+    public required string NewPairCode { get; init; }
+    public required string RelayOn { get; init; }
+    public required string RelayOff { get; init; }
+    public required string AdminHint { get; init; }
+    public required string RemoteNote { get; init; }
+    public required string Address { get; init; }
+    public required string Close { get; init; }
+
     public CultureInfo Culture => CultureInfo.GetCultureInfo(Code);
 
     public string Action(PowerAction a) => Actions[(int)a];
@@ -183,6 +203,17 @@ internal static class Languages
         Saver = "Digital rain screen saver", SaverSub = "When idle during the countdown", SaverMinutesTip = "Minutes of inactivity (0 = right when the countdown starts)",
         SaverHint = "Click ✕ or press Esc to return",
         SleepNote = "Open apps stay open while the computer sleeps.", SleepStatus = "Apps will stay open",
+        Remote = "Remote control", RemoteSub = "Windows service + phone pairing (WinCloseRemote)",
+        SvcNotInstalled = "Service: not installed", SvcStopped = "Service: installed, stopped",
+        SvcRunning = "Service: running", SvcUnknown = "Service: unknown state",
+        InstallService = "Install service", UninstallService = "Uninstall service",
+        StartService = "Start service", StopService = "Stop service",
+        PairHint = "Scan this QR code with WinCloseRemote to add this computer.",
+        NewPairCode = "New pairing code",
+        RelayOn = "Cloud relay: on", RelayOff = "Cloud relay: off (LAN only)",
+        AdminHint = "Installing/uninstalling needs administrator rights (UAC prompt).",
+        RemoteNote = "Anyone with this QR code can control this PC on your network. Keep it private.",
+        Address = "Address", Close = "Close",
     };
 
     public static readonly Lang Polish = new()
@@ -218,6 +249,17 @@ internal static class Languages
         Saver = "Wygaszacz „cyfrowy deszcz”", SaverSub = "Przy bezczynności podczas odliczania", SaverMinutesTip = "Minuty bezczynności (0 = od razu po rozpoczęciu odliczania)",
         SaverHint = "Kliknij ✕ lub naciśnij Esc, aby wrócić",
         SleepNote = "Otwarte aplikacje pozostaną otwarte.", SleepStatus = "Aplikacje pozostaną otwarte",
+        Remote = "Zdalne sterowanie", RemoteSub = "Usługa Windows + parowanie telefonu (WinCloseRemote)",
+        SvcNotInstalled = "Usługa: niezainstalowana", SvcStopped = "Usługa: zainstalowana, zatrzymana",
+        SvcRunning = "Usługa: działa", SvcUnknown = "Usługa: nieznany stan",
+        InstallService = "Zainstaluj usługę", UninstallService = "Odinstaluj usługę",
+        StartService = "Uruchom usługę", StopService = "Zatrzymaj usługę",
+        PairHint = "Zeskanuj ten kod QR w WinCloseRemote, aby dodać ten komputer.",
+        NewPairCode = "Nowy kod parowania",
+        RelayOn = "Relay w chmurze: włączony", RelayOff = "Relay w chmurze: wyłączony (tylko LAN)",
+        AdminHint = "Instalacja/odinstalowanie wymaga uprawnień administratora (monit UAC).",
+        RemoteNote = "Każdy, kto ma ten kod QR, może sterować tym komputerem w sieci. Nie udostępniaj kodu.",
+        Address = "Adres", Close = "Zamknij",
     };
 
     public static readonly Lang German = new()
@@ -253,6 +295,17 @@ internal static class Languages
         Saver = "Bildschirmschoner „Code-Regen“", SaverSub = "Bei Inaktivität im Countdown", SaverMinutesTip = "Minuten Inaktivität (0 = sofort beim Start des Countdowns)",
         SaverHint = "✕ klicken oder Esc drücken, um zurückzukehren",
         SleepNote = "Offene Apps bleiben im Energiesparmodus geöffnet.", SleepStatus = "Apps bleiben geöffnet",
+        Remote = "Fernsteuerung", RemoteSub = "Windows-Dienst + Handy-Kopplung (WinCloseRemote)",
+        SvcNotInstalled = "Dienst: nicht installiert", SvcStopped = "Dienst: installiert, gestoppt",
+        SvcRunning = "Dienst: läuft", SvcUnknown = "Dienst: unbekannter Zustand",
+        InstallService = "Dienst installieren", UninstallService = "Dienst deinstallieren",
+        StartService = "Dienst starten", StopService = "Dienst stoppen",
+        PairHint = "Scannen Sie diesen QR-Code mit WinCloseRemote, um diesen Computer hinzuzufügen.",
+        NewPairCode = "Neuer Kopplungscode",
+        RelayOn = "Cloud-Relay: ein", RelayOff = "Cloud-Relay: aus (nur LAN)",
+        AdminHint = "Installation/Deinstallation erfordert Administratorrechte (UAC).",
+        RemoteNote = "Jeder mit diesem QR-Code kann diesen PC im Netzwerk steuern. Halten Sie ihn geheim.",
+        Address = "Adresse", Close = "Schließen",
     };
 
     public static readonly Lang French = new()
@@ -288,6 +341,17 @@ internal static class Languages
         Saver = "Écran de veille « pluie de code »", SaverSub = "Si inactif pendant le décompte", SaverMinutesTip = "Minutes d'inactivité (0 = dès le début du décompte)",
         SaverHint = "Cliquez sur ✕ ou appuyez sur Échap pour revenir",
         SleepNote = "Les applis ouvertes resteront ouvertes.", SleepStatus = "Les applications resteront ouvertes",
+        Remote = "Contrôle à distance", RemoteSub = "Service Windows + appairage téléphone (WinCloseRemote)",
+        SvcNotInstalled = "Service : non installé", SvcStopped = "Service : installé, arrêté",
+        SvcRunning = "Service : en cours", SvcUnknown = "Service : état inconnu",
+        InstallService = "Installer le service", UninstallService = "Désinstaller le service",
+        StartService = "Démarrer le service", StopService = "Arrêter le service",
+        PairHint = "Scannez ce code QR avec WinCloseRemote pour ajouter cet ordinateur.",
+        NewPairCode = "Nouveau code d'appairage",
+        RelayOn = "Relais cloud : activé", RelayOff = "Relais cloud : désactivé (LAN uniquement)",
+        AdminHint = "L'installation/la désinstallation requiert les droits administrateur (UAC).",
+        RemoteNote = "Toute personne possédant ce QR code peut piloter ce PC sur votre réseau. Gardez-le privé.",
+        Address = "Adresse", Close = "Fermer",
     };
 
     public static readonly Lang Spanish = new()
@@ -323,6 +387,17 @@ internal static class Languages
         Saver = "Salvapantallas «lluvia digital»", SaverSub = "Por inactividad en la cuenta atrás", SaverMinutesTip = "Minutos de inactividad (0 = al iniciar la cuenta atrás)",
         SaverHint = "Haz clic en ✕ o pulsa Esc para volver",
         SleepNote = "Las apps abiertas seguirán abiertas.", SleepStatus = "Las aplicaciones seguirán abiertas",
+        Remote = "Control remoto", RemoteSub = "Servicio Windows + vinculación del teléfono (WinCloseRemote)",
+        SvcNotInstalled = "Servicio: no instalado", SvcStopped = "Servicio: instalado, detenido",
+        SvcRunning = "Servicio: en ejecución", SvcUnknown = "Servicio: estado desconocido",
+        InstallService = "Instalar servicio", UninstallService = "Desinstalar servicio",
+        StartService = "Iniciar servicio", StopService = "Detener servicio",
+        PairHint = "Escanee este código QR con WinCloseRemote para añadir este equipo.",
+        NewPairCode = "Nuevo código de vinculación",
+        RelayOn = "Relé en la nube: activado", RelayOff = "Relé en la nube: desactivado (solo LAN)",
+        AdminHint = "La instalación/desinstalación requiere derechos de administrador (UAC).",
+        RemoteNote = "Cualquiera con este código QR puede controlar este PC en su red. Guárdelo en privado.",
+        Address = "Dirección", Close = "Cerrar",
     };
 
     public static readonly Lang Italian = new()
@@ -358,6 +433,17 @@ internal static class Languages
         Saver = "Salvaschermo «pioggia digitale»", SaverSub = "Se inattivo durante il conto", SaverMinutesTip = "Minuti di inattività (0 = subito all'avvio del conto)",
         SaverHint = "Fai clic su ✕ o premi Esc per tornare",
         SleepNote = "Le app aperte resteranno aperte.", SleepStatus = "Le app resteranno aperte",
+        Remote = "Controllo remoto", RemoteSub = "Servizio Windows + abbinamento telefono (WinCloseRemote)",
+        SvcNotInstalled = "Servizio: non installato", SvcStopped = "Servizio: installato, arrestato",
+        SvcRunning = "Servizio: in esecuzione", SvcUnknown = "Servizio: stato sconosciuto",
+        InstallService = "Installa servizio", UninstallService = "Disinstalla servizio",
+        StartService = "Avvia servizio", StopService = "Arresta servizio",
+        PairHint = "Scansiona questo codice QR con WinCloseRemote per aggiungere questo computer.",
+        NewPairCode = "Nuovo codice di abbinamento",
+        RelayOn = "Relay cloud: attivo", RelayOff = "Relay cloud: disattivato (solo LAN)",
+        AdminHint = "Installazione/disinstallazione richiede diritti di amministratore (UAC).",
+        RemoteNote = "Chiunque abbia questo codice QR può controllare questo PC nella rete. Tienilo privato.",
+        Address = "Indirizzo", Close = "Chiudi",
     };
 
     public static readonly Lang Portuguese = new()
@@ -393,6 +479,17 @@ internal static class Languages
         Saver = "Proteção de tela “chuva digital”", SaverSub = "Por inatividade na contagem", SaverMinutesTip = "Minutos de inatividade (0 = assim que a contagem começar)",
         SaverHint = "Clique em ✕ ou pressione Esc para voltar",
         SleepNote = "Os apps abertos continuarão abertos.", SleepStatus = "Os aplicativos continuarão abertos",
+        Remote = "Controle remoto", RemoteSub = "Serviço do Windows + pareamento do celular (WinCloseRemote)",
+        SvcNotInstalled = "Serviço: não instalado", SvcStopped = "Serviço: instalado, parado",
+        SvcRunning = "Serviço: em execução", SvcUnknown = "Serviço: estado desconhecido",
+        InstallService = "Instalar serviço", UninstallService = "Desinstalar serviço",
+        StartService = "Iniciar serviço", StopService = "Parar serviço",
+        PairHint = "Escaneie este código QR com o WinCloseRemote para adicionar este computador.",
+        NewPairCode = "Novo código de pareamento",
+        RelayOn = "Relay na nuvem: ativado", RelayOff = "Relay na nuvem: desativado (somente LAN)",
+        AdminHint = "Instalar/desinstalar requer direitos de administrador (UAC).",
+        RemoteNote = "Qualquer pessoa com este código QR pode controlar este PC na sua rede. Mantenha-o privado.",
+        Address = "Endereço", Close = "Fechar",
     };
 
     public static readonly Lang Russian = new()
@@ -428,6 +525,17 @@ internal static class Languages
         Saver = "Заставка «цифровой дождь»", SaverSub = "При бездействии во время отсчёта", SaverMinutesTip = "Минуты бездействия (0 = сразу при начале отсчёта)",
         SaverHint = "Нажмите ✕ или Esc, чтобы вернуться",
         SleepNote = "Открытые приложения останутся открытыми.", SleepStatus = "Приложения останутся открытыми",
+        Remote = "Удалённое управление", RemoteSub = "Служба Windows + сопряжение телефона (WinCloseRemote)",
+        SvcNotInstalled = "Служба: не установлена", SvcStopped = "Служба: установлена, остановлена",
+        SvcRunning = "Служба: работает", SvcUnknown = "Служба: неизвестное состояние",
+        InstallService = "Установить службу", UninstallService = "Удалить службу",
+        StartService = "Запустить службу", StopService = "Остановить службу",
+        PairHint = "Отсканируйте этот QR-код в WinCloseRemote, чтобы добавить этот компьютер.",
+        NewPairCode = "Новый код сопряжения",
+        RelayOn = "Облачный relay: включён", RelayOff = "Облачный relay: выключен (только LAN)",
+        AdminHint = "Установка/удаление требует прав администратора (UAC).",
+        RemoteNote = "Любой, у кого есть этот QR-код, может управлять этим ПК в сети. Не делитесь им.",
+        Address = "Адрес", Close = "Закрыть",
     };
 
     public static readonly Lang Chinese = new()
@@ -463,6 +571,17 @@ internal static class Languages
         Saver = "“数字雨”屏幕保护", SaverSub = "倒计时期间无操作时启动", SaverMinutesTip = "无操作分钟数（0 = 倒计时开始时立即启动）",
         SaverHint = "点击 ✕ 或按 Esc 返回",
         SleepNote = "睡眠期间已打开的应用将保持打开。", SleepStatus = "应用将保持打开",
+        Remote = "远程控制", RemoteSub = "Windows 服务 + 手机配对 (WinCloseRemote)",
+        SvcNotInstalled = "服务：未安装", SvcStopped = "服务：已安装，已停止",
+        SvcRunning = "服务：运行中", SvcUnknown = "服务：状态未知",
+        InstallService = "安装服务", UninstallService = "卸载服务",
+        StartService = "启动服务", StopService = "停止服务",
+        PairHint = "用 WinCloseRemote 扫描此二维码以添加此电脑。",
+        NewPairCode = "新配对码",
+        RelayOn = "云中继：已开", RelayOff = "云中继：已关（仅局域网）",
+        AdminHint = "安装/卸载需要管理员权限 (UAC)。",
+        RemoteNote = "拥有此二维码的人可以控制网络中的此电脑，请妥善保管。",
+        Address = "地址", Close = "关闭",
     };
 
     public static readonly Lang Japanese = new()
@@ -498,6 +617,17 @@ internal static class Languages
         Saver = "デジタルレイン画面", SaverSub = "カウントダウン中に操作がないと起動", SaverMinutesTip = "操作がない時間（分）。0 = カウントダウン開始時にすぐ起動",
         SaverHint = "✕ をクリックするか Esc キーで戻ります",
         SleepNote = "スリープ中も開いているアプリはそのまま残ります。", SleepStatus = "アプリは開いたままです",
+        Remote = "リモート制御", RemoteSub = "Windows サービス + 電話のペアリング (WinCloseRemote)",
+        SvcNotInstalled = "サービス: 未インストール", SvcStopped = "サービス: インストール済み、停止中",
+        SvcRunning = "サービス: 実行中", SvcUnknown = "サービス: 不明な状態",
+        InstallService = "サービスをインストール", UninstallService = "サービスをアンインストール",
+        StartService = "サービスを開始", StopService = "サービスを停止",
+        PairHint = "WinCloseRemote でこの QR コードをスキャンして、このコンピューターを追加します。",
+        NewPairCode = "新しいペアリングコード",
+        RelayOn = "クラウド リレー: オン", RelayOff = "クラウド リレー: オフ (LAN のみ)",
+        AdminHint = "インストール/アンインストールには管理者権限が必要です (UAC)。",
+        RemoteNote = "この QR コードを持つ人は誰でもネットワーク上のこの PC を制御できます。秘密にしてください。",
+        Address = "アドレス", Close = "閉じる",
     };
 
     public static readonly Lang[] All =

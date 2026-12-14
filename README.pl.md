@@ -94,6 +94,12 @@ WinClose.exe [action] [time] [options]
 | `--lang <code>` | Język na to uruchomienie: `en pl de fr es it pt ru zh ja` |
 | `--automation` | Otwórz okno automatyzacji |
 | `--background` | Uruchom agenta automatyzacji w obszarze powiadomień (dodawany do autostartu automatycznie) |
+| `--install-service` / `--uninstall-service` / `--start-service` / `--stop-service` | Zainstaluj, usuń, uruchom lub zatrzymaj usługę Windows WinCloseRemote (administrator; przy uruchomieniu z GUI – monit UAC) |
+| `--remote-service` | Uruchom hosta zdalnego sterowania jako usługę (punkt wejścia usługi) |
+| `--remote-host` | Uruchom hosta zdalnego sterowania w pierwszym planie (testy bez instalacji usługi) |
+| `--pairing-code` | Wypisz ładunek kodu QR (JSON) dla WinCloseRemote |
+| `--rotate-token` | Wygeneruj nowy token parowania (unieważnia wcześniej zeskanowane kody) |
+| `--relay <projectId> <apiKey>` / `--relay-off` | Włącz/wyłącz relay w chmurze Firebase/Firestore (administrator) |
 | `--help` \| `-h` \| `/?` | Pokaż pomoc |
 
 Gdy podasz akcję i czas, odliczanie startuje od razu. Gdy podasz tylko jedno z nich, otworzy się okno ustawień z wypełnionymi wartościami. Uruchomiony z `cmd` / PowerShell program wypisuje komunikaty w konsoli, w innym przypadku pokazuje je w okienku. Kody wyjścia: `0` OK, `1` błąd `shutdown.exe`, `2` błędne parametry. Pomoc (`--help`) i komunikaty konsoli są po angielsku.
@@ -121,6 +127,29 @@ Aplikacja korzysta z systemowego `shutdown.exe`:
 - Wyłączenie i restart planuje sam Windows, więc wykonają się nawet wtedy, gdy WinClose zostanie zamknięty. Jeśli 15 s po czasie system nadal działa, aplikacja wymusza akcję jeszcze raz.
 - `shutdown /l` nie obsługuje opóźnienia, więc wylogowanie wykonuje sam WinClose. Musi on więc działać aż do końca odliczania.
 - Uśpienie również wykonuje sam WinClose (`shutdown.exe` nie potrafi uśpić komputera). Otwarte aplikacje pozostają otwarte; po wybudzeniu WinClose wraca do okna głównego.
+
+## Zdalne sterowanie (usługa Windows + WinCloseRemote)
+
+Przycisk **Zdalne sterowanie** w oknie głównym otwiera okno ze stanem usługi,
+przyciskami instalacji/startu/stopu (monit UAC administratora) oraz **kodem QR parowania**.
+Towarzysząca aplikacja telefoniczna [WinCloseRemote](../WinCloseRemote)
+(React Native/Expo, osobne repozytorium) skanuje kod i dodaje ten komputer
+(nazwę, adres LAN, token) do swojej listy z przyciskami **Uśpij / Hibernuj / Wyloguj / Zamknij**.
+
+- **LAN:** usługa nasłuchuje na porcie 8765 (`POST /api/power`, nagłówek `X-WinClose-Token`).
+  W tej samej sieci wykonanie jest natychmiastowe; chmura nie jest potrzebna.
+- **Relay w chmurze (opcjonalnie):** `WinClose.exe --relay <projectId> <apiKey>`
+  (administrator) zapisuje konfigurację Firebase/Firestore w `HKLM\Software\WinCloseRemote`.
+  Telefon zapisuje wtedy polecenia w Firestore, usługa odpytuje je co sekundę i wykonuje od razu,
+  a Cloud Function wysyła na telefon potwierdzenie przez **FCM**. Sam FCM nie dostarcza wiadomości
+  do aplikacji Windows (brak klienta FCM na Windows), dlatego ścieżka polecenia to
+  telefon → Firestore → usługa, a FCM służy do potwierdzenia na telefonie.
+  Konfigurację Firebase opisuje `WinCloseRemote/README.md`.
+- Token parowania usługa przechowuje w `HKLM\Software\WinCloseRemote\Token`;
+  każdy, kto ma kod QR, może sterować komputerem w sieci.
+
+Testy bez usługi: `WinClose.exe --remote-host` (host w pierwszym planie, stop Ctrl+C).
+Ładunek kodu QR wypisuje też `WinClose.exe --pairing-code`.
 
 ## Pobieranie
 

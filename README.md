@@ -94,6 +94,12 @@ WinClose.exe [action] [time] [options]
 | `--lang <code>` | Language for this run: `en pl de fr es it pt ru zh ja` |
 | `--automation` | Open the Automation window |
 | `--background` | Run the automation agent in the notification area (added to autostart automatically) |
+| `--install-service` / `--uninstall-service` / `--start-service` / `--stop-service` | Install, remove, start or stop the WinCloseRemote Windows service (administrator; UAC prompt when run from the GUI) |
+| `--remote-service` | Run the remote-control host as a service (service entry point) |
+| `--remote-host` | Run the remote-control host in the foreground (testing without installing the service) |
+| `--pairing-code` | Print the QR pairing payload (JSON) for WinCloseRemote |
+| `--rotate-token` | Generate a new pairing token (invalidates previously scanned codes) |
+| `--relay <projectId> <apiKey>` / `--relay-off` | Enable/disable the Firebase/Firestore cloud relay (administrator) |
 | `--help` \| `-h` \| `/?` | Show help |
 
 With both an action and a time the countdown starts immediately. With only one of them the settings window opens pre-filled. When run from `cmd` / PowerShell, messages are printed to the console; otherwise they appear in a message box. Exit codes: `0` OK, `1` `shutdown.exe` error, `2` invalid arguments.
@@ -121,6 +127,29 @@ The app uses the built-in `shutdown.exe`:
 - Shutdown and restart are scheduled by Windows itself, so they happen even if WinClose is closed. If the system is still running 15 s after the deadline, the app forces the action again.
 - `shutdown /l` does not support a delay, so sign-out is performed by WinClose itself. WinClose must keep running until the countdown ends.
 - Sleep is also performed by WinClose itself (`shutdown.exe` cannot put the computer to sleep). Open apps stay open; after waking, WinClose returns to the main window.
+
+## Remote control (Windows service + WinCloseRemote)
+
+The **Remote control** button in the main window opens a dialog with the service status,
+install/start/stop buttons (administrator UAC) and a **QR pairing code**. The companion phone
+app [WinCloseRemote](../WinCloseRemote) (React Native/Expo, separate repository) scans the code
+and adds this computer (name, LAN address, token) to its list, with **Sleep / Hibernate /
+Sign out / Shut down** buttons.
+
+- **LAN:** the service listens on port 8765 (`POST /api/power`, `X-WinClose-Token` header).
+  Execution is immediate in the same network; no cloud needed.
+- **Cloud relay (optional):** `WinClose.exe --relay <projectId> <apiKey>` (administrator)
+  stores a Firebase/Firestore configuration in `HKLM\Software\WinCloseRemote`. The phone then
+  writes commands to Firestore, the service polls them every second and executes them right
+  away, and a Cloud Function sends an **FCM** confirmation to the phone. FCM itself cannot
+  deliver messages to a Windows desktop app (there is no FCM client on Windows), so the
+  command path is phone → Firestore → service, with FCM used for the phone confirmation.
+  See `WinCloseRemote/README.md` for the Firebase setup.
+- The pairing token is stored in `HKLM\Software\WinCloseRemote\Token` when the service is
+  installed; anyone holding the QR code can control the PC on your network.
+
+Testing without the service: `WinClose.exe --remote-host` (foreground host, Ctrl+C stops).
+The QR payload is also printed by `WinClose.exe --pairing-code`.
 
 ## Download
 
@@ -159,6 +188,10 @@ dotnet run --project src/WinClose -c Release
 | `src/WinClose/Automation.cs`      | Automation settings, autostart, idle detection |
 | `src/WinClose/Agent.cs`           | Background agent: tray icon, recurring actions, idle sign-out |
 | `src/WinClose/AutomationForm.cs`  | Automation window |
+| `src/WinClose/RemoteConfig.cs`    | Remote pairing token (HKLM/HKCU), LAN address, QR payload, relay config |
+| `src/WinClose/RemoteHost.cs`      | Local HTTP host (`/api/power`) + Firebase/Firestore relay poller |
+| `src/WinClose/RemoteService.cs`   | Windows service install via `sc.exe` and the SCM service host |
+| `src/WinClose/RemoteForm.cs`      | Remote control window: service status, install/start/stop, QR code |
 | `src/WinClose/ModernControls.cs`  | Custom controls: button, segmented switch, spinner, dark menu   |
 | `src/WinClose/Theme.cs`           | Colors, fonts, icons (Segoe Fluent Icons / MDL2), DWM           |
 | `docs/help/`         | CHM help (English): sources, screenshots, `build.ps1` → `docs/WinClose.chm` (F1 in the app) |

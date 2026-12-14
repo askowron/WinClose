@@ -25,6 +25,7 @@ internal sealed class MainForm : Form
     private readonly Label _warnText;
     private readonly ModernButton _btnStart;
     private readonly ModernButton _btnAutomation;
+    private readonly ModernButton _btnRemote;
     private readonly ToggleSwitch _saverToggle;
     private readonly Label _lblSaver;
     private readonly Label _lblSaverSub;
@@ -48,7 +49,7 @@ internal sealed class MainForm : Form
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(380, 670);
+        ClientSize = new Size(380, 716);
         BackColor = Theme.Bg;
         ForeColor = Theme.Text;
         Font = Theme.TextFont(9.5f);
@@ -219,6 +220,18 @@ internal sealed class MainForm : Form
         };
         _btnStart.Click += (_, _) => StartCountdown();
 
+        // ── Zdalne sterowanie ──
+        _btnRemote = new ModernButton
+        {
+            Glyph = Theme.GlyphPhone,
+            Kind = ButtonKind.Ghost,
+            Radius = 8,
+            Font = Theme.TextFont(9),
+            Location = new Point(24, 608),
+            Size = new Size(332, 32),
+        };
+        _btnRemote.Click += (_, _) => ShowRemote();
+
         // ── Automatyzacja ──
         _btnAutomation = new ModernButton
         {
@@ -226,7 +239,7 @@ internal sealed class MainForm : Form
             Kind = ButtonKind.Ghost,
             Radius = 8,
             Font = Theme.TextFont(9),
-            Location = new Point(24, 608),
+            Location = new Point(24, 646),
             Size = new Size(332, 32),
         };
         _btnAutomation.Click += (_, _) => ShowAutomation();
@@ -239,13 +252,13 @@ internal sealed class MainForm : Form
             Font = Theme.TextFont(8),
             ForeColor = Theme.Blend(Theme.SubText, Theme.Bg, 0.35f),
             TextAlign = ContentAlignment.MiddleCenter,
-            Location = new Point(24, 644),
+            Location = new Point(24, 690),
             Size = new Size(332, 18),
         };
 
         Controls.AddRange([_btnLang, _badge, _title, _subtitle, _action, _mode, _hours, colon, _minutes,
                            _lblHoursUnit, _lblMinutesUnit, card, _warnIcon, _warnText,
-                           _saverToggle, _lblSaver, _lblSaverSub, _saverMinutes, _lblSaverUnit, _btnStart, _btnAutomation, lblVersion]);
+                           _saverToggle, _lblSaver, _lblSaverSub, _saverMinutes, _lblSaverUnit, _btnStart, _btnRemote, _btnAutomation, lblVersion]);
         Controls.AddRange(_chips.ToArray<Control>());
 
         // ── Logika ──
@@ -365,6 +378,8 @@ internal sealed class MainForm : Form
         ApplyUnits();
         UpdateSummary();
         UpdateAutomationButton();
+        _btnRemote.Text = T.Remote;
+        _btnRemote.Invalidate();
         ResumeLayout(true);
     }
 
@@ -375,6 +390,12 @@ internal sealed class MainForm : Form
         using var f = new AutomationForm();
         f.ShowDialog(this);
         UpdateAutomationButton();
+    }
+
+    private void ShowRemote()
+    {
+        using var f = new RemoteForm();
+        f.ShowDialog(this);
     }
 
     private void UpdateAutomationButton()
