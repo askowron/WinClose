@@ -278,8 +278,21 @@ internal sealed class FirebaseRelayPoller : IDisposable
 
     private string WithKey(string url) => $"{url}?key={Uri.EscapeDataString(_cfg.ApiKey)}";
 
+    private static JsonObject FieldFilter(string fieldPath, string value) => new()
+    {
+        ["fieldFilter"] = new JsonObject
+        {
+            ["field"] = new JsonObject { ["fieldPath"] = fieldPath },
+            ["op"] = "EQUAL",
+            ["value"] = new JsonObject { ["stringValue"] = value },
+        },
+    };
+
     private void PollOnce()
     {
+        // Tylko status=pending: odpytujemy co sekundę, więc zapytanie musi zwracać
+        // wyłącznie zaległe polecenia (wymaga indeksu złożonego z firestore.indexes.json),
+        // inaczej każde odczytanie historii poleceń zużywałoby darmowy limit odczytów.
         var query = new JsonObject
         {
             ["structuredQuery"] = new JsonObject
@@ -287,13 +300,19 @@ internal sealed class FirebaseRelayPoller : IDisposable
                 ["from"] = new JsonArray(new JsonObject { ["collectionId"] = "commands" }),
                 ["where"] = new JsonObject
                 {
-                    ["fieldFilter"] = new JsonObject
+                    ["compositeFilter"] = new JsonObject
                     {
-                        ["field"] = new JsonObject { ["fieldPath"] = "computerId" },
-                        ["op"] = "EQUAL",
-                        ["value"] = new JsonObject { ["stringValue"] = _cfg.ComputerId },
+                        ["op"] = "AND",
+                        ["filters"] = new JsonArray(
+                            FieldFilter("computerId", _cfg.ComputerId),
+                            FieldFilter("status", "pending")),
                     },
                 },
+                ["orderBy"] = new JsonArray(new JsonObject
+                {
+                    ["field"] = new JsonObject { ["fieldPath"] = "createdAt" },
+                    ["direction"] = "ASCENDING",
+                }),
                 ["limit"] = 20,
             },
         };
