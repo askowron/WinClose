@@ -89,6 +89,14 @@ internal static class RemoteConfig
     /// <summary>Token: 32 losowe bajty, hex (64 znaki).</summary>
     public static string NewToken() => Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant();
 
+    /// <summary>
+    /// Weryfikator polecenia relay: SHA-256(token:nonce) hex. Telefon zapisuje w Firestore
+    /// nonce + weryfikator zamiast tokenu — odczytanie dokumentu nie ujawnia tokenu
+    /// (token ma 256 bitów entropii) ani nie pozwala zbudować weryfikatora dla innego nonce.
+    /// </summary>
+    public static string CommandVerifier(string token, string nonce) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{token}:{nonce}"))).ToLowerInvariant();
+
     /// <summary>Porównanie tokenów w czasie stałym.</summary>
     public static bool TokenEquals(string? a, string? b)
     {
@@ -108,8 +116,8 @@ internal static class RemoteConfig
     /// <summary>Wbudowany projekt Firebase AppIT (identyfikatory klienta — nie są sekretami).</summary>
     public const string BuiltInRelayProjectId = "winclose-5c45e";
     // Klucz Web API projektu winclose-5c45e (Your apps → aplikacja Web → firebaseConfig.apiKey).
-    // Publiczny identyfikator klienta — pojawi się w kodzie QR każdej instalacji; bez niego relay wbudowany pozostaje wyłączony.
-    public const string BuiltInRelayApiKey = "";
+    // Publiczny identyfikator klienta — pojawi się w kodzie QR każdej instalacji.
+    public const string BuiltInRelayApiKey = "AIzaSyBpE4y8dDcH7aqS1qtS-EJdT8fybq7-N5Y";
 
     /// <summary>Efektywna konfiguracja relay: HKLM (własna) > wbudowana; null, gdy wyłączony lub brak computerId.</summary>
     public static RelayConfig? Relay => ResolveRelay(

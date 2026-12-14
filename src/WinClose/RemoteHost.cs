@@ -344,9 +344,13 @@ internal sealed class FirebaseRelayPoller : IDisposable
     private void ExecuteCommand(string id, JsonElement fields)
     {
         string? actionText = FieldString(fields, "action");
-        string? token = FieldString(fields, "token");
+        string? nonce = FieldString(fields, "nonce");
+        string? verifier = FieldString(fields, "verifier");
 
-        if (!RemoteConfig.TokenEquals(token, _token) ||
+        // Dokument relay zawiera nonce + SHA-256(token:nonce), nigdy sam token.
+        bool authentic = nonce is not null && verifier is not null &&
+                         RemoteConfig.TokenEquals(verifier, RemoteConfig.CommandVerifier(_token, nonce));
+        if (!authentic ||
             !ShutdownService.TryParseRemoteAction(actionText, out var action))
         {
             Patch(id, "failed", "unauthorized or unknown action");

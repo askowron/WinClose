@@ -120,6 +120,19 @@ public class RemoteTests
     }
 
     [Fact]
+    public void Command_verifier_matches_sha256_of_token_and_nonce()
+    {
+        string verifier = RemoteConfig.CommandVerifier("secret-token", "nonce-123");
+        string expected = Convert.ToHexString(
+            System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes("secret-token:nonce-123")))
+            .ToLowerInvariant();
+        Assert.Equal(expected, verifier);
+        Assert.Equal(64, verifier.Length);
+        Assert.NotEqual(verifier, RemoteConfig.CommandVerifier("secret-token", "nonce-124"));
+        Assert.NotEqual(verifier, RemoteConfig.CommandVerifier("other-token", "nonce-123"));
+    }
+
+    [Fact]
     public void New_tokens_are_long_and_unique()
     {
         string a = RemoteConfig.NewToken();
