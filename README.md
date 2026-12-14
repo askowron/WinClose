@@ -138,12 +138,15 @@ Sign out / Shut down** buttons.
 
 - **LAN:** the service listens on port 8765 (`POST /api/power`, `X-WinClose-Token` header).
   Execution is immediate in the same network; no cloud needed.
-- **Cloud relay (optional):** `WinClose.exe --relay <projectId> <apiKey>` (administrator)
-  stores a Firebase/Firestore configuration in `HKLM\Software\WinCloseRemote`. The phone then
+- **Cloud relay (on by default, no keys to enter):** the shipped build contains the AppIT
+  Firebase project identifiers (`RemoteConfig.BuiltInRelay*`); the service generates its own
+  `RelayComputerId` on first start and stores it in `HKLM\Software\WinCloseRemote`. The phone
   writes commands to Firestore, the service polls them every second and executes them right
   away, and a Cloud Function sends an **FCM** confirmation to the phone. FCM itself cannot
   deliver messages to a Windows desktop app (there is no FCM client on Windows), so the
   command path is phone → Firestore → service, with FCM used for the phone confirmation.
+  Only maintainers who want their own backend use `WinClose.exe --relay <projectId> <apiKey>`
+  (administrator) to override the built-in project, or `--relay-off` to disable the relay.
   See `WinCloseRemote/README.md` for the Firebase setup.
 - The pairing token is stored in `HKLM\Software\WinCloseRemote\Token` when the service is
   installed; anyone holding the QR code can control the PC on your network.

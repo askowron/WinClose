@@ -130,6 +130,39 @@ public class RemoteTests
     }
 
     [Fact]
+    public void Built_in_relay_is_used_without_user_keys()
+    {
+        var relay = RemoteConfig.ResolveRelay(null, null, "pc-1", disabled: false, "appit-proj", "AIza-builtin");
+        Assert.NotNull(relay);
+        Assert.Equal("appit-proj", relay!.ProjectId);
+        Assert.Equal("AIza-builtin", relay.ApiKey);
+        Assert.Equal("pc-1", relay.ComputerId);
+    }
+
+    [Fact]
+    public void Custom_relay_overrides_built_in()
+    {
+        var relay = RemoteConfig.ResolveRelay("my-proj", "my-key", "pc-1", disabled: false, "appit-proj", "AIza-builtin");
+        Assert.NotNull(relay);
+        Assert.Equal("my-proj", relay!.ProjectId);
+        Assert.Equal("my-key", relay.ApiKey);
+    }
+
+    [Fact]
+    public void Relay_disabled_wins_over_built_in_and_custom()
+    {
+        Assert.Null(RemoteConfig.ResolveRelay(null, null, "pc-1", disabled: true, "appit-proj", "AIza-builtin"));
+        Assert.Null(RemoteConfig.ResolveRelay("my-proj", "my-key", "pc-1", disabled: true, "appit-proj", "AIza-builtin"));
+    }
+
+    [Theory]
+    [InlineData(null, null, null, false, "", "")]                    // nic nie skonfigurowano
+    [InlineData("appit-proj", "AIza-builtin", null, false, "appit-proj", "AIza-builtin")] // brak computerId
+    [InlineData("", "", "pc-1", false, "", "")]                      // puste = brak
+    public void Relay_unresolved_without_transport_or_computer(string? project, string? key, string? computer, bool disabled, string builtInProject, string builtInKey) =>
+        Assert.Null(RemoteConfig.ResolveRelay(project, key, computer, disabled, builtInProject, builtInKey));
+
+    [Fact]
     public void Usage_mentions_service_and_pairing()
     {
         Assert.Contains("--install-service", CommandLine.Usage);

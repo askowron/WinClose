@@ -97,29 +97,58 @@ internal static class RemoteConfig
             Encoding.UTF8.GetBytes(a), Encoding.UTF8.GetBytes(b));
     }
 
-    // ── Relay Firebase (opcjonalny) ─────────────────────────
+    // ── Relay Firebase ──────────────────────────────────────
+    //
+    // Domyślnie (po instalacji) relay działa bez wpisywania czegokolwiek przez użytkownika:
+    // identyfikatory wbudowanego projektu AppIT poniżej + automatycznie generowany
+    // RelayComputerId (tworzy go usługa przy pierwszym starcie).
+    // --relay <projectId> <apiKey> nadpisuje wbudowany projekt własnym,
+    // a --relay-off trwale wyłącza relay także wbudowany (flaga RelayDisabled).
 
-    /// <summary>Konfiguracja relay z HKLM; null, gdy nie skonfigurowano w pełni.</summary>
-    public static RelayConfig? Relay
+    /// <summary>Wbudowany projekt Firebase (identyfikatory klienta — nie są sekretami; uzupełnia wydawca).</summary>
+    public const string BuiltInRelayProjectId = "";
+    public const string BuiltInRelayApiKey = "";
+
+    /// <summary>Efektywna konfiguracja relay: HKLM (własna) > wbudowana; null, gdy wyłączony lub brak computerId.</summary>
+    public static RelayConfig? Relay => ResolveRelay(
+        ReadMachineString("RelayProjectId"), ReadMachineString("RelayApiKey"),
+        ReadMachineString("RelayComputerId"), ReadMachineInt("RelayDisabled") == 1,
+        BuiltInRelayProjectId, BuiltInRelayApiKey);
+
+    internal static RelayConfig? ResolveRelay(string? projectId, string? apiKey, string? computerId,
+        bool disabled, string builtInProjectId, string builtInApiKey)
     {
-        get
-        {
-            string? project = ReadMachineString("RelayProjectId");
-            string? key = ReadMachineString("RelayApiKey");
-            string? computer = ReadMachineString("RelayComputerId");
-            if (string.IsNullOrWhiteSpace(project) || string.IsNullOrWhiteSpace(key) || string.IsNullOrWhiteSpace(computer))
-                return null;
-            return new RelayConfig { ProjectId = project, ApiKey = key, ComputerId = computer };
-        }
+        if (disabled) return null;
+        string? project = NonEmpty(projectId) ?? NonEmpty(builtInProjectId);
+        string? key = NonEmpty(apiKey) ?? NonEmpty(builtInApiKey);
+        string? computer = NonEmpty(computerId);
+        if (project is null || key is null || computer is null) return null;
+        return new RelayConfig { ProjectId = project, ApiKey = key, ComputerId = computer };
     }
 
-    /// <summary>Zapisuje konfigurację relay (wymaga administratora) i nadaje identyfikator komputera.</summary>
+    private static string? NonEmpty(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
+
+    /// <summary>
+    /// Identyfikator komputera w relayu: istniejący albo nowo wygenerowany i zapisany
+    /// (wymaga administratora — woła to usługa przy starcie). Null, gdy relay wyłączony.
+    /// </summary>
+    public static string? GetOrCreateRelayComputerId()
+    {
+        if (ReadMachineInt("RelayDisabled") == 1) return ReadMachineString("RelayComputerId");
+        if (ReadMachineString("RelayComputerId") is string existing) return existing;
+        string fresh = Guid.NewGuid().ToString("N");
+        WriteMachineString("RelayComputerId", fresh);
+        return fresh;
+    }
+
+    /// <summary>Zapisuje własną konfigurację relay (wymaga administratora) i nadaje identyfikator komputera.</summary>
     public static RelayConfig SaveRelay(string projectId, string apiKey)
     {
         string computerId = ReadMachineString("RelayComputerId") ?? Guid.NewGuid().ToString("N");
         WriteMachineString("RelayProjectId", projectId.Trim());
         WriteMachineString("RelayApiKey", apiKey.Trim());
         WriteMachineString("RelayComputerId", computerId);
+        WriteMachineInt("RelayDisabled", 0);
         return new RelayConfig { ProjectId = projectId.Trim(), ApiKey = apiKey.Trim(), ComputerId = computerId };
     }
 
@@ -128,6 +157,7 @@ internal static class RemoteConfig
         WriteMachineString("RelayProjectId", "");
         WriteMachineString("RelayApiKey", "");
         WriteMachineString("RelayComputerId", "");
+        WriteMachineInt("RelayDisabled", 1);
     }
 
     // ── Adres LAN ───────────────────────────────────────────
@@ -227,6 +257,12 @@ internal static class RemoteConfig
     {
         using var key = Registry.LocalMachine.CreateSubKey(MachineKeyPath);
         key.SetValue(name, value);
+    }
+
+    private static void WriteMachineInt(string name, int value)
+    {
+        using var key = Registry.LocalMachine.CreateSubKey(MachineKeyPath);
+        key.SetValue(name, value, RegistryValueKind.DWord);
     }
 
     private static string? ReadUserString(string name)

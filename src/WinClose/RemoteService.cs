@@ -239,6 +239,7 @@ internal static class RemoteServiceHost
             return 1;
         }
 
+        EnsureRelayComputerId();
         if (RemoteConfig.Relay is RelayConfig relay)
         {
             _relay = new FirebaseRelayPoller(relay, token);
@@ -255,6 +256,13 @@ internal static class RemoteServiceHost
         return 0;
     }
 
+    /// <summary>Przy pierwszym starcie usługi nadaje komputerowi identyfikator relayu (bez pytania użytkownika o klucze).</summary>
+    private static void EnsureRelayComputerId()
+    {
+        try { RemoteConfig.GetOrCreateRelayComputerId(); }
+        catch { /* brak uprawnień (tryb foreground) – relay ruszy, gdy ID istnieje */ }
+    }
+
     private static void ServiceMain(uint argc, IntPtr argv)
     {
         _statusHandle = RegisterServiceCtrlHandlerEx(RemoteConfig.ServiceName, CtrlHandler, IntPtr.Zero);
@@ -266,6 +274,7 @@ internal static class RemoteServiceHost
             string token = RemoteConfig.GetOrCreateMachineToken();
             _host = new RemoteHost(RemoteConfig.Port, token, RemoteConfig.ComputerName);
             _host.Start();
+            EnsureRelayComputerId();
             if (RemoteConfig.Relay is RelayConfig relay)
             {
                 _relay = new FirebaseRelayPoller(relay, token);
