@@ -182,14 +182,16 @@ internal sealed class RemoteForm : Form
         _btnToggle.Text = state == ServiceStateKind.Running ? T.StopService : T.StartService;
         _btnToggle.Invalidate();
 
-        // Kod QR pokazujemy dopiero, gdy usługa jest zainstalowana i ma token maszynowy.
+        // Kod QR pokazujemy tylko, gdy usługa jest zainstalowana, uruchomiona i ma token maszynowy.
         bool installed = state != ServiceStateKind.NotInstalled;
-        bool showQr = installed && RemoteConfig.MachineToken is not null;
+        bool showQr = state == ServiceStateKind.Running && RemoteConfig.MachineToken is not null;
         _qr.Visible = showQr;
         _lblNoQr.Visible = !showQr;
-        _lblNoQr.Text = installed
-            ? $"{T.SvcStopped}\n{T.StartService}"
-            : $"{T.SvcNotInstalled}\n{T.InstallService}";
+        _lblNoQr.Text = !installed
+            ? $"{T.SvcNotInstalled}\n{T.InstallService}"
+            : state == ServiceStateKind.Stopped
+                ? $"{T.SvcStopped}\n{T.StartService}"
+                : $"{T.SvcUnknown}\n{T.StartService}";
         _btnNewCode.Enabled = showQr;
         _lblHint.Text = showQr
             ? $"{T.PairHint} · {T.AdminHint}"
