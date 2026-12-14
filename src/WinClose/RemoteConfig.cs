@@ -105,8 +105,10 @@ internal static class RemoteConfig
     // --relay <projectId> <apiKey> nadpisuje wbudowany projekt własnym,
     // a --relay-off trwale wyłącza relay także wbudowany (flaga RelayDisabled).
 
-    /// <summary>Wbudowany projekt Firebase (identyfikatory klienta — nie są sekretami; uzupełnia wydawca).</summary>
-    public const string BuiltInRelayProjectId = "";
+    /// <summary>Wbudowany projekt Firebase AppIT (identyfikatory klienta — nie są sekretami).</summary>
+    public const string BuiltInRelayProjectId = "winclose-5c45e";
+    // Klucz Web API projektu winclose-5c45e (Your apps → aplikacja Web → firebaseConfig.apiKey).
+    // Publiczny identyfikator klienta — pojawi się w kodzie QR każdej instalacji; bez niego relay wbudowany pozostaje wyłączony.
     public const string BuiltInRelayApiKey = "";
 
     /// <summary>Efektywna konfiguracja relay: HKLM (własna) > wbudowana; null, gdy wyłączony lub brak computerId.</summary>
